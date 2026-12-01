@@ -1,0 +1,65 @@
+[
+  {
+    "file": "Boss_Attack_Scythe.wav",
+    "duration": 1.25,
+    "peak_dbfs": -7.52,
+    "rms_dbfs": -25.83,
+    "usage": "Boss 普攻；AttackEnter 播放，0.50 秒命中"
+  },
+  {
+    "file": "Boss_Skill_Cast.wav",
+    "duration": 1.125,
+    "peak_dbfs": -7.52,
+    "rms_dbfs": -24.6,
+    "usage": "Boss 技能起手；SkillEnter 播放，0.60 秒法术成形"
+  },
+  {
+    "file": "Boss_Skill_PortalStrike.wav",
+    "duration": 2.0,
+    "peak_dbfs": -7.52,
+    "rms_dbfs": -25.81,
+    "usage": "Boss 紫环特效；生成时播放，0.50 秒预警后落击"
+  },
+  {
+    "file": "Player_Jump.wav",
+    "duration": 0.32,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -16.44,
+    "usage": "玩家跳跃；JumpEnter 播放"
+  },
+  {
+    "file": "Player_Dash.wav",
+    "duration": 0.36,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -16.71,
+    "usage": "玩家冲刺；DashEnter 播放，主体贴合 0.20 秒冲刺"
+  },
+  {
+    "file": "Monster1_Goblin_Attack.wav",
+    "duration": 1.0,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -19.48,
+    "usage": "怪物 1 哥布林；AttackEnter 播放，0.70 秒命中"
+  },
+  {
+    "file": "Monster2_Mushroom_Attack.wav",
+    "duration": 1.0,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -22.56,
+    "usage": "怪物 2 蘑菇；AttackEnter 播放，0.70 秒命中"
+  },
+  {
+    "file": "Monster3_Skeleton_Attack.wav",
+    "duration": 1.04,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -19.79,
+    "usage": "怪物 3 骷髅；AttackEnter 播放，0.70 秒命中"
+  },
+  {
+    "file": "Monster4_FlyingEye_Attack.wav",
+    "duration": 1.0,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -22.75,
+    "usage": "怪物 4 飞眼；AttackEnter 播放，0.70 秒命中"
+  }
+]

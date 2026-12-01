@@ -1,0 +1,39 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class UIDeath : MonoBehaviour
+{
+    public GameObject panel;          // 死亡界面本体
+    public float showDelay = 1.2f;    // 等死亡动画播完再弹
+
+    public void Show()
+    {
+        if (panel != null) panel.SetActive(true);
+    }
+
+    public void Restart()
+    {
+        if (panel != null) panel.SetActive(false);
+
+        // 身上的武器还回背包，不然重开后面板显示"已装备"但背包里没东西
+        GameManager gm = GameManager.Instance;
+        if (gm != null)
+        {
+            if (!string.IsNullOrEmpty(gm.equippedId))
+                gm.SetItemNum(gm.equippedId, gm.GetItemNum(gm.equippedId) + 1);
+            gm.Equipment = false;
+            gm.equippedId = null;
+        }
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void QuitGame()
+    {
+        Application.Quit();
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
+    }
+}
