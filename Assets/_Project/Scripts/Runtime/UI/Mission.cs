@@ -1,0 +1,62 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Demo
+{
+    public class Mission : MonoBehaviour
+    {
+        public GameObject MissionCanvas;
+        public GameObject Mission1;
+        public Transform Canvas;      // Content：任务条目都摆在这底下
+        public Text DetailText;       // 显示任务详情的文字
+
+        public void Open()
+        {
+            MissionCanvas.SetActive(true);
+            BindList();
+            ShowFirst();
+        }
+
+        public void Exit()
+        {
+            MissionCanvas.SetActive(false);   // 条目是场景里摆好的，只隐藏不销毁
+        }
+
+        // 点某条任务：详情切到它
+        public void Select(MissionStart item)
+        {
+            if (item == null) return;
+
+            for (int i = 0; i < Canvas.childCount; i++)
+            {
+                MissionStart ms = Canvas.GetChild(i).GetComponent<MissionStart>();
+                if (ms != null) ms.SetSelected(ms == item);
+            }
+
+            item.ShowDetail();
+        }
+
+        // 把详情文字接给每个条目（预制体里存不了场景引用，只能运行时接）
+        void BindList()
+        {
+            for (int i = 0; i < Canvas.childCount; i++)
+            {
+                MissionStart item = Canvas.GetChild(i).GetComponent<MissionStart>();
+                if (item == null) continue;
+
+                item.owner = this;
+                item.Missiontext = DetailText;
+                item.RefreshLabel();   // 已完成的任务在这里补上"（已完成）"
+            }
+        }
+
+        void ShowFirst()
+        {
+            if (DetailText == null || Canvas.childCount == 0) return;
+
+            MissionStart first = Canvas.GetChild(0).GetComponent<MissionStart>();
+            if (first != null) Select(first);
+            else DetailText.text = "";
+        }
+    }
+}
