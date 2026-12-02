@@ -1,3 +1,4 @@
+using Demo.Core;
 using UnityEngine;
 
 namespace Demo
@@ -117,17 +118,11 @@ namespace Demo
             ChangeState(EnemyState.Skill, true);
         }
 
-        // Boss 死 → 弹通关界面（用 Invoke 而不是协程：尸体 dieTime 后会被销毁，协程也会跟着停）
+        // Boss 死 → 广播通关事件；弹窗节奏交给 UIVictory（它订阅 BossDefeatedEvent）
         public override void DieEnter()
         {
             base.DieEnter();
-            Invoke(nameof(ShowVictory), 1f);
-        }
-
-        private void ShowVictory()
-        {
-            UIVictory ui = FindFirstObjectByType<UIVictory>(FindObjectsInactive.Include);
-            if (ui != null) ui.Show();
+            EventCenter.Publish(new BossDefeatedEvent());
         }
     }
 }

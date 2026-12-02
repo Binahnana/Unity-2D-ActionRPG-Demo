@@ -1,4 +1,5 @@
 using System.Collections;
+using Demo.Core;
 using UnityEngine;
 using UnityEngine.InputSystem.XInput;
 using UnityEngine.Playables;
@@ -440,17 +441,8 @@ namespace Demo
             Animator.SetBool("Isdead", true);
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
-            StartCoroutine(ShowDeathUI());
-        }
-
-        // 等死亡动画播一会儿，再弹出死亡界面
-        private System.Collections.IEnumerator ShowDeathUI()
-        {
-            UIDeath ui = FindFirstObjectByType<UIDeath>(FindObjectsInactive.Include);
-            if (ui == null) yield break;
-
-            yield return new WaitForSeconds(ui.showDelay);
-            if (Isdead) ui.Show();
+            // 只广播"玩家死了"，怎么弹、弹多慢由 UI 自己决定（UIDeath 订阅）
+            EventCenter.Publish(new PlayerDeadEvent());
         }
         public void DeadUpdate()
         {

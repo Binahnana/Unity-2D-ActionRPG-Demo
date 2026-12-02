@@ -1,3 +1,4 @@
+using Demo.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -7,6 +8,18 @@ namespace Demo
     {
         public GameObject panel;          // 死亡界面本体
         public float showDelay = 1.2f;    // 等死亡动画播完再弹
+
+        // 订阅玩家死亡事件：由 UI 自己决定什么时候弹，PlayerController 不再反向 Find 界面
+        private void OnEnable() => EventCenter.Subscribe<PlayerDeadEvent>(OnPlayerDead);
+        private void OnDisable() => EventCenter.Unsubscribe<PlayerDeadEvent>(OnPlayerDead);
+
+        private void OnPlayerDead(PlayerDeadEvent evt) => StartCoroutine(ShowAfterDelay());
+
+        private System.Collections.IEnumerator ShowAfterDelay()
+        {
+            yield return new WaitForSeconds(showDelay);
+            Show();
+        }
 
         public void Show()
         {

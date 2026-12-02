@@ -1,3 +1,4 @@
+using Demo.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -7,6 +8,18 @@ namespace Demo
     {
         public GameObject panel;          // 通关界面本体
         public float showDelay = 1.2f;    // 等 Boss 死亡动画播一会儿再弹
+
+        // 订阅 Boss 击败事件：通关界面自己管节奏，Boss 只管广播
+        private void OnEnable() => EventCenter.Subscribe<BossDefeatedEvent>(OnBossDefeated);
+        private void OnDisable() => EventCenter.Unsubscribe<BossDefeatedEvent>(OnBossDefeated);
+
+        private void OnBossDefeated(BossDefeatedEvent evt) => StartCoroutine(ShowAfterDelay());
+
+        private System.Collections.IEnumerator ShowAfterDelay()
+        {
+            yield return new WaitForSeconds(showDelay);
+            Show();
+        }
 
         public void Show()
         {
