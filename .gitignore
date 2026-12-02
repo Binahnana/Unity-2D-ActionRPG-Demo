@@ -28,3 +28,15 @@ Assets/AssetStoreTools*
 .vscode/
 Thumbs.db
 .DS_Store
+
+# ===== 本项目私有 =====
+# AI/脚本临时工作区，不进版本库
+_scratch/
+# 清理出的无用素材回收站（确认无误后可整目录删除）
+_trash_*/
+# 历史恢复备份
+_restore_backup_*/
+# 构建产物
+*.apk
+*.aab
+*.unitypackage
