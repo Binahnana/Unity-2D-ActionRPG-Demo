@@ -9931,7 +9931,6 @@ GameObject:
   - component: {fileID: 733046026}
   - component: {fileID: 733046029}
   - component: {fileID: 733046028}
-  - component: {fileID: 733046027}
   m_Layer: 0
   m_Name: DeathPanel
   m_TagString: Untagged
@@ -9967,7 +9966,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 733046025}
+  m_GameObject: {fileID: 1313401694}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ff3c16ca0e56d394db3f36e99aa00d92, type: 3}
@@ -71387,6 +71386,8 @@ GameObject:
   - component: {fileID: 1313401697}
   - component: {fileID: 1313401696}
   - component: {fileID: 1313401695}
+  - component: {fileID: 733046027}
+  - component: {fileID: 1879598183}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -81545,7 +81546,6 @@ GameObject:
   - component: {fileID: 1879598182}
   - component: {fileID: 1879598185}
   - component: {fileID: 1879598184}
-  - component: {fileID: 1879598183}
   m_Layer: 0
   m_Name: VictoryPanel
   m_TagString: Untagged
@@ -81582,7 +81582,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1879598181}
+  m_GameObject: {fileID: 1313401694}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 450682345a19ace4b8ffcd66affc7a3f, type: 3}

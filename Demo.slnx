@@ -1,5 +1,7 @@
 ﻿<Solution>
-  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="MCPForUnity.Editor.csproj" />
+  <Project Path="Demo.Runtime.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="MCPForUnity.Runtime.csproj" />
+  <Project Path="Demo.Core.csproj" />
 </Solution>

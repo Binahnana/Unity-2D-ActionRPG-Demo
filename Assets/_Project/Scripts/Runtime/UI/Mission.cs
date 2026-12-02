@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using Demo.Core;
 
 namespace Demo
 {
@@ -9,6 +10,27 @@ namespace Demo
         public GameObject Mission1;
         public Transform Canvas;      // Content：任务条目都摆在这底下
         public Text DetailText;       // 显示任务详情的文字
+        public void OnEnable()
+        {
+            EventCenter.Subscribe<MissionCompletedEvent>(OnMissionCompleted);
+        }
+        private void OnDisable()
+        {
+            EventCenter.Unsubscribe<MissionCompletedEvent>(OnMissionCompleted);
+        }
+        private void OnMissionCompleted(MissionCompletedEvent evt)
+        {
+            if(Canvas == null) return;
+            for (int i = 0; i < Canvas.childCount; i++)
+            {
+                MissionStart ms = Canvas.GetChild(i).GetComponent<MissionStart>();
+                if (ms != null && ms.MissionName == evt.MissionName)
+                {
+                    ms.SetFinished(true);
+                    break;
+                }
+            } 
+        }
 
         public void Open()
         {

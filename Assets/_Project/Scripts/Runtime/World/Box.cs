@@ -1,4 +1,5 @@
 using UnityEngine;
+using Demo.Core;
 
 namespace Demo
 {
@@ -49,13 +50,13 @@ namespace Demo
             CompleteMission();
         }
 
-        // 找到同名任务，标记完成
+      
         private void CompleteMission()
         {
             if (string.IsNullOrEmpty(missionName)) return;
 
-            foreach (MissionStart ms in FindObjectsByType<MissionStart>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (ms.MissionName == missionName) ms.SetFinished(true);
+           EventCenter.Publish(new MissionCompletedEvent(missionName));
+        
         }
     }
 }

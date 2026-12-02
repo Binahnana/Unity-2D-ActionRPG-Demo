@@ -1,3 +1,4 @@
+
 namespace Demo.Core
 {
     /// <summary>
@@ -40,6 +41,22 @@ namespace Demo.Core
         public MissionCompletedEvent(string missionName)
         {
             MissionName = missionName;
+        }
+    }
+
+    /// <summary>
+    /// 背包物品数量或当前装备发生变化时广播，通知背包 UI / 属性面板刷新。
+    /// 批量重置或清空时 ItemId 为空字符串。
+    /// </summary>
+    public readonly struct InventoryChangedEvent
+    {
+        public readonly string ItemId;
+        public readonly int NewCount;
+
+        public InventoryChangedEvent(string itemId, int newCount)
+        {
+            ItemId = itemId;
+            NewCount = newCount;
         }
     }
 }
