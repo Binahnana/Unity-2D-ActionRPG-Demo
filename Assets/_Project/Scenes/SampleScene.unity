@@ -6017,7 +6017,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4893b225b3d23341a2a50a43b39d5c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Monster2
-  attackSound: {fileID: 8300000, guid: c83ce7da675d5610a130f6090ec9e1af, type: 3}
   left: {fileID: 625620102}
   right: {fileID: 1829351222}
   HPmax: 200
@@ -6035,6 +6034,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 5c8a9ab3a6df83e46a918b2fc97e9d19, type: 3}
+  attackSound: {fileID: 8300000, guid: de68c50fafa40a64db00f00dec67afbd, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 919256227}
   attackPoint1: {fileID: 790584158}
@@ -6169,7 +6169,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9c5e8098b2da2447981ad2b02466ecc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Monster1
-  attackSound: {fileID: 8300000, guid: 78f8477926275c5d8efd8dde89429369, type: 3}
   left: {fileID: 1386552266}
   right: {fileID: 482590011}
   HPmax: 100
@@ -6187,6 +6186,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 0ae660cb108f3e845aea5883819a1f65, type: 3}
+  attackSound: {fileID: 8300000, guid: 5e8f1d527d503d343a82e1ce5416307c, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 381421112}
   attackPoint1: {fileID: 773050154}
@@ -6555,7 +6555,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9c5e8098b2da2447981ad2b02466ecc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Monster1
-  attackSound: {fileID: 8300000, guid: 78f8477926275c5d8efd8dde89429369, type: 3}
   left: {fileID: 829399147}
   right: {fileID: 1359738536}
   HPmax: 100
@@ -6573,6 +6572,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 0ae660cb108f3e845aea5883819a1f65, type: 3}
+  attackSound: {fileID: 8300000, guid: 5e8f1d527d503d343a82e1ce5416307c, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 82055869}
   attackPoint1: {fileID: 1452893534}
@@ -10626,10 +10626,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1189014607}
     m_Modifications:
-    - target: {fileID: 1265940899300587003, guid: d676396a2fef401d858a3ccb0766f856, type: 3}
-      propertyPath: m_SortingOrder
-      value: 100
-      objectReference: {fileID: 0}
     - target: {fileID: 3909427745491689001, guid: d676396a2fef401d858a3ccb0766f856, type: 3}
       propertyPath: m_Name
       value: MerchantNPC
@@ -10725,7 +10721,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9c5e8098b2da2447981ad2b02466ecc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Monster1
-  attackSound: {fileID: 8300000, guid: 78f8477926275c5d8efd8dde89429369, type: 3}
   left: {fileID: 415076177}
   right: {fileID: 1908590154}
   HPmax: 100
@@ -10743,6 +10738,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 0ae660cb108f3e845aea5883819a1f65, type: 3}
+  attackSound: {fileID: 8300000, guid: 5e8f1d527d503d343a82e1ce5416307c, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 3345220833407309220}
   attackPoint1: {fileID: 3288219149482033349}
@@ -12432,7 +12428,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87fd489851a7bc24d82156684f49b40b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlyingEye
-  attackSound: {fileID: 8300000, guid: 7b372fa62cdb57f3bb6ddff7993a038e, type: 3}
   left: {fileID: 120474539}
   right: {fileID: 1879509567}
   HPmax: 130
@@ -12450,6 +12445,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 235862946152164763, guid: 8f1c41a4b0829be429d4f641310d96a2, type: 3}
+  attackSound: {fileID: 8300000, guid: 8aafb4f1a4a3bcf47a92d5f602f787ef, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 1184246038}
   attackPoint1: {fileID: 811531603}
@@ -13503,7 +13499,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a93b94708740b24b9e57f6bdd0769dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Skeleton
-  attackSound: {fileID: 8300000, guid: f288d15c6d5058199f51a843adc39c4a, type: 3}
   left: {fileID: 1596269766}
   right: {fileID: 712733402}
   HPmax: 100
@@ -13521,6 +13516,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 4533024836563931019, guid: 3ae98b48f2628304394217d52a49ce87, type: 3}
+  attackSound: {fileID: 8300000, guid: e7eed9eaaf8eaf847b6af3df6e371e17, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 11444396}
   attackPoint1: {fileID: 2120042403}
@@ -13819,7 +13815,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a93b94708740b24b9e57f6bdd0769dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Skeleton
-  attackSound: {fileID: 8300000, guid: f288d15c6d5058199f51a843adc39c4a, type: 3}
   left: {fileID: 1993656142}
   right: {fileID: 1390408118}
   HPmax: 100
@@ -13837,6 +13832,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 4533024836563931019, guid: 3ae98b48f2628304394217d52a49ce87, type: 3}
+  attackSound: {fileID: 8300000, guid: e7eed9eaaf8eaf847b6af3df6e371e17, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 817009585}
   attackPoint1: {fileID: 1884047857}
@@ -72811,8 +72807,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 966b8d3313accfc45ba8919ee1ff2cb7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Boss
-  skillCastSound: {fileID: 8300000, guid: 0997ee4807ae529b933298b96b16ef70, type: 3}
-  attackSound: {fileID: 8300000, guid: cbce51761d315315be487f5a6d2cff56, type: 3}
   left: {fileID: 627436838}
   right: {fileID: 30963426}
   HPmax: 500
@@ -72830,6 +72824,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: ee5645ca7853ee5438df5e875cfa98f6, type: 3}
+  attackSound: {fileID: 8300000, guid: 146b38b419fe9b04aa7b3f314b2c457a, type: 3}
   spriteFacesLeft: 1
   attackPoint: {fileID: 384399359}
   attackPoint1: {fileID: 1464761070}
@@ -72839,6 +72834,7 @@ MonoBehaviour:
   Drop1: {fileID: 0}
   Drop2: {fileID: 0}
   Drop3: {fileID: 0}
+  skillCastSound: {fileID: 8300000, guid: b4f5ac09db56c9b479415da899061bbc, type: 3}
   SkillEffect: {fileID: 1523607457756091405, guid: b0f0194f903c7414b88c3c7f62b36499, type: 3}
   skillDamage: 35
   skillEffectHeight: 2.5
@@ -73241,8 +73237,8 @@ MonoBehaviour:
   BGMClips:
   - {fileID: 8300000, guid: 935edf0ea890d8542b6653c0a986dba0, type: 3}
   SFXClips:
-  - {fileID: 8300000, guid: 32a9c8b221a869a4b8e376c0ab46a7bd, type: 3}
-  - {fileID: 8300000, guid: 3346e90202d109e41bedd93d76b19b9c, type: 3}
+  - {fileID: 8300000, guid: b8ddd93bd4a792448903673856cff3e3, type: 3}
+  - {fileID: 8300000, guid: 860737ba7fdbd494187cd0dd73f452c3, type: 3}
 --- !u!1 &1451611724
 GameObject:
   m_ObjectHideFlags: 0
@@ -74252,7 +74248,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4893b225b3d23341a2a50a43b39d5c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Monster2
-  attackSound: {fileID: 8300000, guid: c83ce7da675d5610a130f6090ec9e1af, type: 3}
   left: {fileID: 1170517648}
   right: {fileID: 1561201718}
   HPmax: 200
@@ -74270,6 +74265,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 5c8a9ab3a6df83e46a918b2fc97e9d19, type: 3}
+  attackSound: {fileID: 8300000, guid: de68c50fafa40a64db00f00dec67afbd, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 254290348}
   attackPoint1: {fileID: 2110714774}
@@ -74311,7 +74307,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a93b94708740b24b9e57f6bdd0769dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Skeleton
-  attackSound: {fileID: 8300000, guid: f288d15c6d5058199f51a843adc39c4a, type: 3}
   left: {fileID: 75965012}
   right: {fileID: 1950773467}
   HPmax: 100
@@ -74329,6 +74324,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 4533024836563931019, guid: 3ae98b48f2628304394217d52a49ce87, type: 3}
+  attackSound: {fileID: 8300000, guid: e7eed9eaaf8eaf847b6af3df6e371e17, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 81694189}
   attackPoint1: {fileID: 1066558367}
@@ -77562,7 +77558,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a93b94708740b24b9e57f6bdd0769dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Skeleton
-  attackSound: {fileID: 8300000, guid: f288d15c6d5058199f51a843adc39c4a, type: 3}
   left: {fileID: 2045896870}
   right: {fileID: 820353839}
   HPmax: 100
@@ -77580,6 +77575,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 4533024836563931019, guid: 3ae98b48f2628304394217d52a49ce87, type: 3}
+  attackSound: {fileID: 8300000, guid: e7eed9eaaf8eaf847b6af3df6e371e17, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 802996272}
   attackPoint1: {fileID: 253459240}
@@ -79988,7 +79984,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4893b225b3d23341a2a50a43b39d5c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Monster2
-  attackSound: {fileID: 8300000, guid: c83ce7da675d5610a130f6090ec9e1af, type: 3}
   left: {fileID: 872177413}
   right: {fileID: 529743239}
   HPmax: 200
@@ -80006,6 +80001,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 5c8a9ab3a6df83e46a918b2fc97e9d19, type: 3}
+  attackSound: {fileID: 8300000, guid: de68c50fafa40a64db00f00dec67afbd, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 2056578239}
   attackPoint1: {fileID: 1786826912}
@@ -80047,7 +80043,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a93b94708740b24b9e57f6bdd0769dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Skeleton
-  attackSound: {fileID: 8300000, guid: f288d15c6d5058199f51a843adc39c4a, type: 3}
   left: {fileID: 2122525635}
   right: {fileID: 89469651}
   HPmax: 100
@@ -80065,6 +80060,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 4533024836563931019, guid: 3ae98b48f2628304394217d52a49ce87, type: 3}
+  attackSound: {fileID: 8300000, guid: e7eed9eaaf8eaf847b6af3df6e371e17, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 361612303}
   attackPoint1: {fileID: 758679612}
@@ -80792,7 +80788,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87fd489851a7bc24d82156684f49b40b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlyingEye
-  attackSound: {fileID: 8300000, guid: 7b372fa62cdb57f3bb6ddff7993a038e, type: 3}
   left: {fileID: 737414855}
   right: {fileID: 491381858}
   HPmax: 130
@@ -80810,6 +80805,7 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 235862946152164763, guid: 8f1c41a4b0829be429d4f641310d96a2, type: 3}
+  attackSound: {fileID: 8300000, guid: 8aafb4f1a4a3bcf47a92d5f602f787ef, type: 3}
   spriteFacesLeft: 0
   attackPoint: {fileID: 1377600237}
   attackPoint1: {fileID: 1794322202}
@@ -84204,7 +84200,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: f2ed27d6c1c3ccc48959bcca269d88f0, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 91ce88f7b3e3a8741babebab75f7991c, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -85086,6 +85082,7 @@ MonoBehaviour:
   damage: 9999
   Isdestroy: 0
   attacker: {fileID: 0}
+  hitSound: {fileID: 0}
 --- !u!114 &1132795752071816805
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -85686,8 +85683,8 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
-    oldSize: {x: 1.5, y: 1.5}
-    newSize: {x: 1.5, y: 1.5}
+    oldSize: {x: 2.625, y: 1.875}
+    newSize: {x: 2.5, y: 1.75}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -85748,8 +85745,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2b359457b3e683439db23a0042e4204, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::player
-  dashSound: {fileID: 8300000, guid: 5da7530fc9ae508083b562046f3b39d4, type: 3}
-  jumpSound: {fileID: 8300000, guid: e4e25cb7a8925f2d8c71719b922dcdda, type: 3}
   playerState: 0
   movespeed: 10
   Slider: {fileID: 1744366605}
@@ -85766,6 +85761,22 @@ MonoBehaviour:
   dashlength: 20
   dashTime: 0.2
   dashCooldown: 0.5
+  attackSound: {fileID: 8300000, guid: b8ddd93bd4a792448903673856cff3e3, type: 3}
+  hitSound: {fileID: 8300000, guid: 860737ba7fdbd494187cd0dd73f452c3, type: 3}
+  jumpSound: {fileID: 8300000, guid: 0b9c25387231b9a46a55a9a120a6d674, type: 3}
+  landSound: {fileID: 8300000, guid: 3528e1026c7491c4eaad29a11751a502, type: 3}
+  dashSound: {fileID: 8300000, guid: df5e67f4048692447b19fbc2fca7f186, type: 3}
+  defendSound: {fileID: 8300000, guid: dd210ef2b9b12334ba92d7a2a8c066e1, type: 3}
+  parryCounterSound: {fileID: 8300000, guid: 2bc0bfe48194d164484da176a466f385, type: 3}
+  takeDamageSound: {fileID: 8300000, guid: 17a89d447d8c08941be9f5158f067d1b, type: 3}
+  deathSound: {fileID: 8300000, guid: bb241983d7e52db40b7005f70a0cd61c, type: 3}
+  footstepSound: {fileID: 8300000, guid: b0ae73045d41ebd44b1629314a287128, type: 3}
+  footstepSounds:
+  - {fileID: 8300000, guid: b0ae73045d41ebd44b1629314a287128, type: 3}
+  - {fileID: 8300000, guid: 1f8c78a3ba98a474ab3556aa849e931e, type: 3}
+  - {fileID: 8300000, guid: 8cfb4ac4318f969428bd718461173408, type: 3}
+  - {fileID: 8300000, guid: 79656d524f6619d4d91c59ae7ec8bdde, type: 3}
+  footstepInterval: 0.29
   takeDamageTime: 0.4
   CanAttack: 1
   attackDamage: 30
@@ -86869,12 +86880,12 @@ SpriteRenderer:
   m_SortingLayer: 4
   m_SortingOrder: 100
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: f2ed27d6c1c3ccc48959bcca269d88f0, type: 3}
+  m_Sprite: {fileID: 800200297, guid: 78f67392ed133644aaaf5f17fa689cc5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1.5, y: 1.5}
+  m_Size: {x: 2.5, y: 1.75}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1

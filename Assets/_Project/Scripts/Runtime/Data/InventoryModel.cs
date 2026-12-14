@@ -11,18 +11,18 @@ namespace Demo
     /// </summary>
     public class InventoryModel
     {
-        private readonly ItemDatabaseSO _database;
+        private readonly ItemConfigRepository _configRepo;
         private readonly Dictionary<string, int> _itemCounts = new Dictionary<string, int>();
         private string _equippedWeaponId;
 
-        public ItemDatabaseSO Database => _database;
+        public ItemConfigRepository ConfigRepo => _configRepo;
         public string EquippedWeaponId => _equippedWeaponId;
         public bool HasEquippedWeapon => !string.IsNullOrEmpty(_equippedWeaponId);
         public IReadOnlyDictionary<string, int> ItemCounts => _itemCounts;
 
-        public InventoryModel(ItemDatabaseSO database)
+        public InventoryModel(ItemConfigRepository configRepo)
         {
-            _database = database;
+            _configRepo = configRepo;
         }
 
         /// <summary>
@@ -69,27 +69,27 @@ namespace Demo
         }
 
         /// <summary>
-        /// 获取当前装备武器的配置卡片；未装备或配置缺失时返回 null。
+        /// 获取当前装备武器的配置数据；未装备或配置缺失时返回 null。
         /// </summary>
-        public ItemConfigSO GetEquippedWeaponConfig()
+        public ItemConfig GetEquippedWeaponConfig()
         {
-            if (!HasEquippedWeapon || _database == null) return null;
-            return _database.GetById(_equippedWeaponId);
+            if (!HasEquippedWeapon || _configRepo == null) return null;
+            return _configRepo.GetById(_equippedWeaponId);
         }
 
         /// <summary>
         /// 从背包中装备一把武器：
-        /// 1. 校验图鉴里确实是武器且背包里有货；
+        /// 1. 校验配置表里确实是武器且背包里有货；
         /// 2. 如果身上原本有旧武器，自动把旧武器还回背包 +1；
         /// 3. 从背包扣掉 1 把新武器并记录为当前装备，最后统一广播一次事件。
         /// </summary>
-        public bool TryEquipWeapon(string weaponId, out ItemConfigSO weaponConfig)
+        public bool TryEquipWeapon(string weaponId, out ItemConfig weaponConfig)
         {
             weaponConfig = null;
             if (string.IsNullOrEmpty(weaponId)) return false;
             if (_equippedWeaponId == weaponId) return false;
-            if (_database == null || !_database.TryGetById(weaponId, out weaponConfig)) return false;
-            if (weaponConfig.ItemType != ItemType.Weapon) return false;
+            if (_configRepo == null || !_configRepo.TryGetById(weaponId, out weaponConfig)) return false;
+            if (!weaponConfig.IsWeapon) return false;
             if (GetCount(weaponId) <= 0) return false;
 
             // 先把内部数据全部改完，再统一发一次事件（保证监听者看到的永远是完整一致的状态）

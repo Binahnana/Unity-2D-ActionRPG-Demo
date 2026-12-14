@@ -1,0 +1,155 @@
+[
+  {
+    "file": "Boss_Attack_Scythe.wav",
+    "duration": 1.25,
+    "peak_dbfs": -1.8,
+    "rms_dbfs": -16.89,
+    "peak_time_s": 0.5317,
+    "expected_peak_s": 0.5,
+    "usage": "Boss 普攻；AttackEnter 播放，0.50 秒命中"
+  },
+  {
+    "file": "Boss_Skill_Cast.wav",
+    "duration": 1.125,
+    "peak_dbfs": -2.0,
+    "rms_dbfs": -17.78,
+    "peak_time_s": 0.6168,
+    "expected_peak_s": 0.6,
+    "usage": "Boss 技能起手；SkillEnter 播放，0.60 秒法术成形"
+  },
+  {
+    "file": "Boss_Skill_PortalStrike.wav",
+    "duration": 2.0,
+    "peak_dbfs": -1.8,
+    "rms_dbfs": -18.1,
+    "peak_time_s": 0.5293,
+    "expected_peak_s": 0.5,
+    "usage": "Boss 紫环特效；生成时播放，0.50 秒预警后落击"
+  },
+  {
+    "file": "Monster1_Goblin_Attack.wav",
+    "duration": 1.0,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -21.33,
+    "peak_time_s": 0.7013,
+    "expected_peak_s": 0.7,
+    "usage": "怪物 1 哥布林；AttackEnter 播放，0.70 秒命中"
+  },
+  {
+    "file": "Monster2_Mushroom_Attack.wav",
+    "duration": 1.0,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -16.32,
+    "peak_time_s": 0.7087,
+    "expected_peak_s": 0.7,
+    "usage": "怪物 2 蘑菇；AttackEnter 播放，0.70 秒命中"
+  },
+  {
+    "file": "Monster3_Skeleton_Attack.wav",
+    "duration": 1.04,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -18.11,
+    "peak_time_s": 0.7039,
+    "expected_peak_s": 0.7,
+    "usage": "怪物 3 骷髅；AttackEnter 播放，0.70 秒命中"
+  },
+  {
+    "file": "Monster4_FlyingEye_Attack.wav",
+    "duration": 1.0,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -19.9,
+    "peak_time_s": 0.6986,
+    "expected_peak_s": 0.7,
+    "usage": "怪物 4 飞眼；AttackEnter 播放，0.70 秒命中"
+  },
+  {
+    "file": "Player_Attack.wav",
+    "duration": 0.42,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -17.22,
+    "peak_time_s": 0.1708,
+    "expected_peak_s": 0.165,
+    "usage": "玩家挥剑攻击；AttackEnter 播放，0.16-0.20 秒斩击峰值"
+  },
+  {
+    "file": "Player_Hit.wav",
+    "duration": 0.26,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -15.18,
+    "peak_time_s": 0.0115,
+    "expected_peak_s": 0.008,
+    "usage": "玩家攻击命中敌人时的斩击命中反馈"
+  },
+  {
+    "file": "Player_Jump.wav",
+    "duration": 0.28,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -14.26,
+    "peak_time_s": 0.0961,
+    "expected_peak_s": 0.02,
+    "usage": "玩家跳跃起跳；JumpEnter 播放"
+  },
+  {
+    "file": "Player_Land.wav",
+    "duration": 0.2,
+    "peak_dbfs": -4.0,
+    "rms_dbfs": -15.07,
+    "peak_time_s": 0.0097,
+    "expected_peak_s": 0.01,
+    "usage": "玩家跳跃落地；从空中着地时播放"
+  },
+  {
+    "file": "Player_Dash.wav",
+    "duration": 0.32,
+    "peak_dbfs": -1.8,
+    "rms_dbfs": -15.08,
+    "peak_time_s": 0.0576,
+    "expected_peak_s": 0.04,
+    "usage": "玩家冲刺闪避；DashEnter 播放，主体贴合 0.20 秒冲刺"
+  },
+  {
+    "file": "Player_Defend.wav",
+    "duration": 0.24,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -15.87,
+    "peak_time_s": 0.0462,
+    "expected_peak_s": 0.025,
+    "usage": "玩家举盾/架刀防御；DefendEnter 播放"
+  },
+  {
+    "file": "Player_ParryCounter.wav",
+    "duration": 0.58,
+    "peak_dbfs": -1.2,
+    "rms_dbfs": -15.65,
+    "peak_time_s": 0.0116,
+    "expected_peak_s": 0.008,
+    "usage": "玩家格挡反击触发；弹刀金属爆鸣+反斩"
+  },
+  {
+    "file": "Player_TakeDamage.wav",
+    "duration": 0.34,
+    "peak_dbfs": -1.8,
+    "rms_dbfs": -13.84,
+    "peak_time_s": 0.0299,
+    "expected_peak_s": 0.01,
+    "usage": "玩家受击硬直；TakeDamageEnter 播放"
+  },
+  {
+    "file": "Player_Death.wav",
+    "duration": 1.05,
+    "peak_dbfs": -2.2,
+    "rms_dbfs": -14.99,
+    "peak_time_s": 0.4983,
+    "expected_peak_s": 0.37,
+    "usage": "玩家死亡倒地；DeadEnter 播放"
+  },
+  {
+    "file": "Player_Footstep.wav",
+    "duration": 0.14,
+    "peak_dbfs": -6.0,
+    "rms_dbfs": -19.5,
+    "peak_time_s": 0.0104,
+    "expected_peak_s": 0.008,
+    "usage": "玩家奔跑脚步声；Run 状态按步频随机音高播放"
+  }
+]

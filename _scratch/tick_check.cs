@@ -1,2 +1,0 @@
-var rb = GameObject.Find("Player").GetComponent<Rigidbody2D>();
-return "frameCount=" + UnityEngine.Time.frameCount + " t=" + UnityEngine.Time.time.ToString("0.000") + " pos=" + rb.position + " vel=" + rb.linearVelocity;

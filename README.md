@@ -35,22 +35,27 @@ Assets/
 │   ├── Scripts/
 │   │   ├── Core/             # 无依赖基础层（事件中心、事件定义）
 │   │   └── Runtime/          # 玩法层，按职责分目录
-│   │       ├── Player/       # PlayerController、攻击判定盒
-│   │       ├── Enemy/        # EnemyController + Boss + 各种怪
-│   │       ├── World/        # 场景交互、NPC、相机、视差
-│   │       ├── UI/           # 菜单、背包、任务、死亡/通关
 │   │       ├── Audio/        # SoundManager
-│   │       └── Game/         # GameManager（存档/全局状态）
+│   │       ├── Data/         # 物品配置与背包数据模型
+│   │       ├── Enemy/        # EnemyController + Boss + 各种怪
+│   │       ├── Game/         # GameManager（存档/全局状态）
+│   │       ├── Player/       # PlayerController、攻击判定盒
+│   │       ├── UI/           # 菜单、背包、任务、死亡/通关
+│   │       └── World/        # 场景交互、NPC、相机、视差
 │   ├── Scenes/               # 0.unity（菜单）、SampleScene.unity（关卡）
-│   ├── Prefabs/              # 玩家、敌人、道具、判定盒
-│   ├── Animations/           # 动画片段
-│   └── Animators/            # AnimatorController
-├── Settings/                 # URP 配置（Unity 约定目录，保持原位）
+│   ├── Prefabs/              # 按模块分类（Combat/Enemies/EnemyDrop/ItemButton/Map/Mission/NPC/UI）
+│   ├── Animations/           # 动画片段（Enemy/NPC/Player/Text）
+│   ├── Animators/            # AnimatorController
+│   ├── Art/                  # 项目用字体与 UI 美术（Fonts/UI）
+│   ├── Audio/                # 音频目录（BGM/Combat）
+│   ├── Configs/              # 配置表（Items.json）
+│   └── Tiles/                # Tilemap 瓦片资产
+├── Settings/                 # URP / Volume / InputSystem / 物理材质全局配置
 ├── TextMesh Pro/             # TMP 必需资源（靠 Resources 路径加载，不可移动）
-└── <第三方素材包>/            # 美术/音效原始素材，未改动
+└── ThirdParty/               # 第三方美术素材包统一收拢目录
 ```
 
-约定：**自己写的东西一律放 `_Project`，第三方包原样留在顶层。** 这样一眼能看出哪些是"我做的"。
+约定：**`Assets/` 顶层仅保留 `_Project`、`Settings`、`TextMesh Pro`、`ThirdParty` 四个目录，根目录零散落文件；自研内容一律放 `_Project`，第三方素材包统一放 `ThirdParty`。**
 
 ---
 
@@ -109,7 +114,7 @@ private void OnDisable() => EventCenter.Unsubscribe<PlayerDeadEvent>(OnPlayerDea
 
 ## 素材说明
 
-`_Project` 以外的美术/音效来自第三方素材包（Bandits、Cainos、TWD 等），仅用于学习演示；
+`Assets/ThirdParty/` 下的美术素材来自第三方素材包（Bandits、Cainos、TWD 等），仅用于学习演示；
 代码、场景搭建、动画配置、数值与关卡设计为本人完成。
 
 ## 版本控制

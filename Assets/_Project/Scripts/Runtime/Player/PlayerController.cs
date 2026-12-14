@@ -53,8 +53,18 @@ namespace Demo
         public float dashCooldown = 0.5f;
 
         [Header("动作音效")]
+        public AudioClip attackSound;
+        public AudioClip hitSound;
         public AudioClip jumpSound;
+        public AudioClip landSound;
         public AudioClip dashSound;
+        public AudioClip defendSound;
+        public AudioClip parryCounterSound;
+        public AudioClip takeDamageSound;
+        public AudioClip deathSound;
+        public AudioClip footstepSound;
+        public AudioClip[] footstepSounds;
+        public float footstepInterval = 0.30f;
 
         [Header("受击")]
 
@@ -100,6 +110,10 @@ namespace Demo
         private float defendEnterTime;           // 进入 Defend 的时刻：举盾最多 defendtime 秒
         private float counterCdEnd;              // 反击 CD 结束时刻，Time.time >= 它才能再反击
         private bool counterSwing;               // 本次挥刀是格挡反击：伤害已直接结算，跳过判定盒
+        private float nextFootstepTime;          // 下次脚步声触发时刻
+        private int lastFootstepIndex = -1;      // 避免连续两次播同一条脚步采样
+        private float nextLandSoundTime;         // 落地音效防抖
+        private bool wasGrounded = true;         // 上一帧是否接地，用于检测落地瞬间
        private bool Isequip = false;
         private string currentequip;
 
@@ -232,10 +246,17 @@ namespace Demo
         public void RunEnter()
         {
             Animator.SetBool("Isrun", true);
+            nextFootstepTime = Time.time + footstepInterval * 0.45f;
         }
         public void RunUpdate()
         {
             XInput = Input.GetAxisRaw("Horizontal");
+
+            if (IsGrounded && Mathf.Abs(XInput) > 0.01f && Time.time >= nextFootstepTime)
+            {
+                PlayFootstepSFX();
+                nextFootstepTime = Time.time + footstepInterval;
+            }
 
             if (XInput > 0)
             {
@@ -280,7 +301,7 @@ namespace Demo
             jumpEnterTime = Time.time;
             Animator.SetBool("IsAirborne", true);
             airborneFlagSent = true;
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(jumpSound);
+            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(jumpSound, 0.95f, 0.95f, 1.07f);
         }
         public void JumpUpdate()
         {
@@ -306,7 +327,7 @@ namespace Demo
         public void DashEnter()
         {
             Animator.SetTrigger("Isdash");
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(dashSound);
+            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(dashSound, 1f, 0.95f, 1.06f);
 
             Animator.SetBool("IsAirborne", false);
             dashEnterTime = Time.time;
@@ -339,7 +360,11 @@ namespace Demo
             attackEnterTime = Time.time;
             Animator.SetTrigger("Isattack");
             Invoke(nameof(AttackBox), 0.2f);
-            SoundManager.instance.PlaySFX(0);
+            if (!counterSwing && SoundManager.instance != null)
+            {
+                if (attackSound != null) SoundManager.instance.PlaySFX(attackSound, 1f, 0.93f, 1.07f);
+                else SoundManager.instance.PlaySFX(0);
+            }
         }
         public void AttackUpdate()
         {
@@ -375,6 +400,7 @@ namespace Demo
             rb.linearVelocityX = 0;
             CanAttack = false;
             Animator.SetBool("Isdefend", true);
+            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(defendSound, 0.9f, 0.96f, 1.05f);
         }
         public void DefendUpdate()
         {
@@ -410,6 +436,7 @@ namespace Demo
             XInput = 0;                         
             Animator.SetTrigger("IsTakeDmg");
             takeDamageEnterTime = Time.time;
+            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(takeDamageSound, 1f, 0.94f, 1.06f);
         }
         public void TakeDamageUpdate()
         {
@@ -440,6 +467,7 @@ namespace Demo
             Animator.SetBool("IsAirborne", false);
             Animator.SetBool("Isdead", true);
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(deathSound, 1f, 0.97f, 1.03f);
 
             // 只广播"玩家死了"，怎么弹、弹多慢由 UI 自己决定（UIDeath 订阅）
             EventCenter.Publish(new PlayerDeadEvent());
@@ -456,6 +484,21 @@ namespace Demo
 
         bool CanJump() { return !Isdead && IsGrounded && Input.GetKeyDown(KeyCode.Space); }
         bool CanDash() { return !Isdead && Time.time >= dashCdEnd && Input.GetKeyDown(dashKey); }
+
+        private void PlayFootstepSFX()
+        {
+            if (SoundManager.instance == null) return;
+            AudioClip clip = footstepSound;
+            if (footstepSounds != null && footstepSounds.Length > 0)
+            {
+                int idx = Random.Range(0, footstepSounds.Length);
+                if (footstepSounds.Length > 1 && idx == lastFootstepIndex)
+                    idx = (idx + 1) % footstepSounds.Length;
+                lastFootstepIndex = idx;
+                if (footstepSounds[idx] != null) clip = footstepSounds[idx];
+            }
+            if (clip != null) SoundManager.instance.PlaySFX(clip, 0.50f, 0.94f, 1.06f);
+        }
 
         public void ChangeState(PlayerState newState)
         {
@@ -524,6 +567,12 @@ namespace Demo
             if (rb != null && rb.linearVelocity.y > 0.5f) groundedNow = false;
 
             IsGrounded = groundedNow;
+            if (!wasGrounded && groundedNow && Time.time >= nextLandSoundTime)
+            {
+                if (SoundManager.instance != null) SoundManager.instance.PlaySFX(landSound, 0.85f, 0.92f, 1.08f);
+                nextLandSoundTime = Time.time + 0.18f;
+            }
+            wasGrounded = groundedNow;
 
             bool airborne = !groundedNow;
             if (airborne != airborneFlagSent)
@@ -568,6 +617,7 @@ namespace Demo
             {
                 bx.damage = attackDamage;
                 bx.attacker = gameObject;   
+                bx.hitSound = hitSound;
                 if (attackBoxLifetime > 0f) bx.destroyTime = attackBoxLifetime;   // 0 = 沿用盒子 prefab 的时长
             }
 
@@ -611,6 +661,7 @@ namespace Demo
             Isleft = !attackerOnRight;
             spriteRenderer.flipX = attackerOnRight;
             counterSwing = true;                   
+            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(parryCounterSound, 1f, 0.96f, 1.05f);
             ChangeState(PlayerState.Attack);
 
             monster.TakeDamage(attackDamage * counterDamageMultiplier, gameObject);

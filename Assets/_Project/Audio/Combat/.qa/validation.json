@@ -1,0 +1,155 @@
+[
+  {
+    "file": "Boss_Attack_Scythe.wav",
+    "duration": 1.25,
+    "peak": 0.81280517578125,
+    "rms": 0.14299558829953934,
+    "dc": 3.458658854166667e-08,
+    "peak_time_s": 0.5317,
+    "bytes": 120044
+  },
+  {
+    "file": "Boss_Skill_Cast.wav",
+    "duration": 1.125,
+    "peak": 0.7943115234375,
+    "rms": 0.129180398788921,
+    "dc": 7.911964699074074e-09,
+    "peak_time_s": 0.6168,
+    "bytes": 108044
+  },
+  {
+    "file": "Boss_Skill_PortalStrike.wav",
+    "duration": 2.0,
+    "peak": 0.81280517578125,
+    "rms": 0.12440634853795778,
+    "dc": 2.86102294921875e-09,
+    "peak_time_s": 0.5293,
+    "bytes": 192044
+  },
+  {
+    "file": "Monster1_Goblin_Attack.wav",
+    "duration": 1.0,
+    "peak": 0.84136962890625,
+    "rms": 0.08581466940549366,
+    "dc": 3.0453999837239586e-07,
+    "peak_time_s": 0.7013,
+    "bytes": 96044
+  },
+  {
+    "file": "Monster2_Mushroom_Attack.wav",
+    "duration": 1.0,
+    "peak": 0.84136962890625,
+    "rms": 0.15282750188343674,
+    "dc": 4.3233235677083336e-08,
+    "peak_time_s": 0.7087,
+    "bytes": 96044
+  },
+  {
+    "file": "Monster3_Skeleton_Attack.wav",
+    "duration": 1.04,
+    "peak": 0.84136962890625,
+    "rms": 0.12424498666535506,
+    "dc": 2.6164910732171477e-07,
+    "peak_time_s": 0.7039,
+    "bytes": 99884
+  },
+  {
+    "file": "Monster4_FlyingEye_Attack.wav",
+    "duration": 1.0,
+    "peak": 0.84136962890625,
+    "rms": 0.10118298981150285,
+    "dc": 4.6666463216145834e-07,
+    "peak_time_s": 0.6986,
+    "bytes": 96044
+  },
+  {
+    "file": "Player_Attack.wav",
+    "duration": 0.42,
+    "peak": 0.84136962890625,
+    "rms": 0.1377499517202536,
+    "dc": 6.206451900421627e-08,
+    "peak_time_s": 0.1708,
+    "bytes": 40364
+  },
+  {
+    "file": "Player_Hit.wav",
+    "duration": 0.26,
+    "peak": 0.84136962890625,
+    "rms": 0.1741262724697396,
+    "dc": 4.890637520032051e-08,
+    "peak_time_s": 0.0115,
+    "bytes": 25004
+  },
+  {
+    "file": "Player_Jump.wav",
+    "duration": 0.28,
+    "peak": 0.7498779296875,
+    "rms": 0.1935818315521407,
+    "dc": 6.8119594029017855e-09,
+    "peak_time_s": 0.0961,
+    "bytes": 26924
+  },
+  {
+    "file": "Player_Land.wav",
+    "duration": 0.2,
+    "peak": 0.630950927734375,
+    "rms": 0.1763403328847891,
+    "dc": 5.0862630208333337e-08,
+    "peak_time_s": 0.0097,
+    "bytes": 19244
+  },
+  {
+    "file": "Player_Dash.wav",
+    "duration": 0.32,
+    "peak": 0.81280517578125,
+    "rms": 0.17618880840040585,
+    "dc": 3.9736429850260414e-08,
+    "peak_time_s": 0.0576,
+    "bytes": 30764
+  },
+  {
+    "file": "Player_Defend.wav",
+    "duration": 0.24,
+    "peak": 0.707916259765625,
+    "rms": 0.16086638472270928,
+    "dc": 6.092919243706597e-08,
+    "peak_time_s": 0.0462,
+    "bytes": 23084
+  },
+  {
+    "file": "Player_ParryCounter.wav",
+    "duration": 0.58,
+    "peak": 0.870941162109375,
+    "rms": 0.16501976884392106,
+    "dc": 1.6333042890176005e-07,
+    "peak_time_s": 0.0116,
+    "bytes": 55724
+  },
+  {
+    "file": "Player_TakeDamage.wav",
+    "duration": 0.34,
+    "peak": 0.81280517578125,
+    "rms": 0.20334674854553364,
+    "dc": 8.788763308057599e-08,
+    "peak_time_s": 0.0299,
+    "bytes": 32684
+  },
+  {
+    "file": "Player_Death.wav",
+    "duration": 1.05,
+    "peak": 0.776214599609375,
+    "rms": 0.17804017308624273,
+    "dc": 7.084437779017857e-08,
+    "peak_time_s": 0.4983,
+    "bytes": 100844
+  },
+  {
+    "file": "Player_Footstep.wav",
+    "duration": 0.14,
+    "peak": 0.50115966796875,
+    "rms": 0.1059067355788351,
+    "dc": 2.7247837611607142e-08,
+    "peak_time_s": 0.0104,
+    "bytes": 13484
+  }
+]

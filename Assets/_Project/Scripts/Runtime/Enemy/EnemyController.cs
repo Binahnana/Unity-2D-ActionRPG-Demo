@@ -193,7 +193,7 @@ namespace Demo
             canMove = false;
             animator.SetBool("Isrun", false);
             animator.SetTrigger("IsAttack");
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(attackSound);
+            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(attackSound, 1f, 0.95f, 1.05f);
             Invoke(nameof(ChangeAttackToPursuit), attackTime);        // 攻击状态时长 = Attack clip 长度
             Invoke(nameof(AttackBox), attackDelay);                   // 前摇：到命中帧才生成判定盒
         }

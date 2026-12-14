@@ -1,1 +1,0 @@
-return "simulationMode=" + Physics2D.simulationMode + "  player启用=" + GameObject.Find("Player").GetComponent("player").GetType().GetProperty("enabled").GetValue(GameObject.Find("Player").GetComponent("player"));

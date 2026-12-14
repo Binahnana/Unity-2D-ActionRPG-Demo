@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "handle",
+      "displayName": "小型治疗药剂",
+      "description": "恢复30生命值",
+      "itemType": "Consumable",
+      "healValue": 30,
+      "attackBonus": 0,
+      "iconPath": "Icons/handle"
+    },
+    {
+      "id": "sword",
+      "displayName": "银质大剑",
+      "description": "攻击力提升20点",
+      "itemType": "Weapon",
+      "healValue": 0,
+      "attackBonus": 20,
+      "iconPath": "Icons/sword"
+    }
+  ]
+}

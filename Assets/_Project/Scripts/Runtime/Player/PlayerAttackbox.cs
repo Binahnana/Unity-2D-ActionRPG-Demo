@@ -10,6 +10,8 @@ namespace Demo
         public bool Isdestroy = true;
 
         public GameObject attacker;
+        public AudioClip hitSound;
+        private bool hitSoundPlayed;
         void Start()
         {
 
@@ -32,6 +34,11 @@ namespace Demo
             {
                 EnemyController monster = collision.GetComponent<EnemyController>();
                 if (monster == null) return;      
+                if (!hitSoundPlayed && hitSound != null && SoundManager.instance != null)
+                {
+                    SoundManager.instance.PlaySFX(hitSound, 1f, 0.93f, 1.08f);
+                    hitSoundPlayed = true;
+                }
                 monster.TakeDamage(damage, attacker);   // 带上凶手：怪会转身并把玩家登记成目标
             }
         }
