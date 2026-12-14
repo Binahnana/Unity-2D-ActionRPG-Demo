@@ -6028,6 +6028,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 5c8a9ab3a6df83e46a918b2fc97e9d19, type: 3}
   attackSound: {fileID: 8300000, guid: a2804f4c94d35994d84d007c10c03bec, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 919256227}
   attackPoint1: {fileID: 790584158}
@@ -6180,6 +6181,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 0ae660cb108f3e845aea5883819a1f65, type: 3}
   attackSound: {fileID: 8300000, guid: 3a19eea240f7e174aae8f4d55fdbec2d, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 381421112}
   attackPoint1: {fileID: 773050154}
@@ -6566,6 +6568,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 0ae660cb108f3e845aea5883819a1f65, type: 3}
   attackSound: {fileID: 8300000, guid: 3a19eea240f7e174aae8f4d55fdbec2d, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 82055869}
   attackPoint1: {fileID: 1452893534}
@@ -10732,6 +10735,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 0ae660cb108f3e845aea5883819a1f65, type: 3}
   attackSound: {fileID: 8300000, guid: 3a19eea240f7e174aae8f4d55fdbec2d, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 3345220833407309220}
   attackPoint1: {fileID: 3288219149482033349}
@@ -12439,6 +12443,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 235862946152164763, guid: 8f1c41a4b0829be429d4f641310d96a2, type: 3}
   attackSound: {fileID: 8300000, guid: 039a2303c7664604580096d453169aab, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 1184246038}
   attackPoint1: {fileID: 811531603}
@@ -13510,6 +13515,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 4533024836563931019, guid: 3ae98b48f2628304394217d52a49ce87, type: 3}
   attackSound: {fileID: 8300000, guid: e980c6d4be2f28e46811dc4f8b7fcf87, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 11444396}
   attackPoint1: {fileID: 2120042403}
@@ -13826,6 +13832,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 4533024836563931019, guid: 3ae98b48f2628304394217d52a49ce87, type: 3}
   attackSound: {fileID: 8300000, guid: e980c6d4be2f28e46811dc4f8b7fcf87, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 817009585}
   attackPoint1: {fileID: 1884047857}
@@ -72818,6 +72825,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: ee5645ca7853ee5438df5e875cfa98f6, type: 3}
   attackSound: {fileID: 8300000, guid: 146b38b419fe9b04aa7b3f314b2c457a, type: 3}
+  attackSoundDelay: 0
   spriteFacesLeft: 1
   attackPoint: {fileID: 384399359}
   attackPoint1: {fileID: 1464761070}
@@ -73231,7 +73239,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 935edf0ea890d8542b6653c0a986dba0, type: 3}
   SFXClips:
   - {fileID: 8300000, guid: b8ddd93bd4a792448903673856cff3e3, type: 3}
-  - {fileID: 8300000, guid: 860737ba7fdbd494187cd0dd73f452c3, type: 3}
+  - {fileID: 8300000, guid: be6b1a22942860643a8149b4e0d147c0, type: 3}
 --- !u!1 &1451611724
 GameObject:
   m_ObjectHideFlags: 0
@@ -74259,6 +74267,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 5c8a9ab3a6df83e46a918b2fc97e9d19, type: 3}
   attackSound: {fileID: 8300000, guid: a2804f4c94d35994d84d007c10c03bec, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 254290348}
   attackPoint1: {fileID: 2110714774}
@@ -74318,6 +74327,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 4533024836563931019, guid: 3ae98b48f2628304394217d52a49ce87, type: 3}
   attackSound: {fileID: 8300000, guid: e980c6d4be2f28e46811dc4f8b7fcf87, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 81694189}
   attackPoint1: {fileID: 1066558367}
@@ -77569,6 +77579,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 4533024836563931019, guid: 3ae98b48f2628304394217d52a49ce87, type: 3}
   attackSound: {fileID: 8300000, guid: e980c6d4be2f28e46811dc4f8b7fcf87, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 802996272}
   attackPoint1: {fileID: 253459240}
@@ -79995,6 +80006,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: 5c8a9ab3a6df83e46a918b2fc97e9d19, type: 3}
   attackSound: {fileID: 8300000, guid: a2804f4c94d35994d84d007c10c03bec, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 2056578239}
   attackPoint1: {fileID: 1786826912}
@@ -80054,6 +80066,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 4533024836563931019, guid: 3ae98b48f2628304394217d52a49ce87, type: 3}
   attackSound: {fileID: 8300000, guid: e980c6d4be2f28e46811dc4f8b7fcf87, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 361612303}
   attackPoint1: {fileID: 758679612}
@@ -80799,6 +80812,7 @@ MonoBehaviour:
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 235862946152164763, guid: 8f1c41a4b0829be429d4f641310d96a2, type: 3}
   attackSound: {fileID: 8300000, guid: 039a2303c7664604580096d453169aab, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 0
   attackPoint: {fileID: 1377600237}
   attackPoint1: {fileID: 1794322202}
@@ -85755,21 +85769,15 @@ MonoBehaviour:
   dashTime: 0.2
   dashCooldown: 0.5
   attackSound: {fileID: 8300000, guid: b8ddd93bd4a792448903673856cff3e3, type: 3}
-  hitSound: {fileID: 8300000, guid: 860737ba7fdbd494187cd0dd73f452c3, type: 3}
+  hitSound: {fileID: 8300000, guid: be6b1a22942860643a8149b4e0d147c0, type: 3}
   jumpSound: {fileID: 8300000, guid: 0b9c25387231b9a46a55a9a120a6d674, type: 3}
   landSound: {fileID: 8300000, guid: 3528e1026c7491c4eaad29a11751a502, type: 3}
   dashSound: {fileID: 8300000, guid: df5e67f4048692447b19fbc2fca7f186, type: 3}
   defendSound: {fileID: 8300000, guid: dd210ef2b9b12334ba92d7a2a8c066e1, type: 3}
-  parryCounterSound: {fileID: 8300000, guid: 2bc0bfe48194d164484da176a466f385, type: 3}
   takeDamageSound: {fileID: 8300000, guid: 17a89d447d8c08941be9f5158f067d1b, type: 3}
   deathSound: {fileID: 8300000, guid: bb241983d7e52db40b7005f70a0cd61c, type: 3}
-  footstepSound: {fileID: 8300000, guid: b0ae73045d41ebd44b1629314a287128, type: 3}
-  footstepSounds:
-  - {fileID: 8300000, guid: b0ae73045d41ebd44b1629314a287128, type: 3}
-  - {fileID: 8300000, guid: 1f8c78a3ba98a474ab3556aa849e931e, type: 3}
-  - {fileID: 8300000, guid: 8cfb4ac4318f969428bd718461173408, type: 3}
-  - {fileID: 8300000, guid: 79656d524f6619d4d91c59ae7ec8bdde, type: 3}
-  footstepInterval: 0.29
+  runSound: {fileID: 8300000, guid: b0ae73045d41ebd44b1629314a287128, type: 3}
+  runSoundVolume: 0.65
   takeDamageTime: 0.4
   CanAttack: 1
   attackDamage: 30

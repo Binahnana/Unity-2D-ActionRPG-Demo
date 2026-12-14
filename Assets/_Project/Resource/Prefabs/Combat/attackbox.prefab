@@ -155,4 +155,4 @@ MonoBehaviour:
   damage: 30
   Isdestroy: 1
   attacker: {fileID: 0}
-  hitSound: {fileID: 8300000, guid: 860737ba7fdbd494187cd0dd73f452c3, type: 3}
+  hitSound: {fileID: 8300000, guid: be6b1a22942860643a8149b4e0d147c0, type: 3}

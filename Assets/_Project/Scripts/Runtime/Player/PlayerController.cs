@@ -59,12 +59,10 @@ namespace Demo
         public AudioClip landSound;
         public AudioClip dashSound;
         public AudioClip defendSound;
-        public AudioClip parryCounterSound;
         public AudioClip takeDamageSound;
         public AudioClip deathSound;
-        public AudioClip footstepSound;
-        public AudioClip[] footstepSounds;
-        public float footstepInterval = 0.30f;
+        public AudioClip runSound;
+        [Range(0f, 1f)] public float runSoundVolume = 0.65f;
 
         [Header("受击")]
 
@@ -110,8 +108,6 @@ namespace Demo
         private float defendEnterTime;           // 进入 Defend 的时刻：举盾最多 defendtime 秒
         private float counterCdEnd;              // 反击 CD 结束时刻，Time.time >= 它才能再反击
         private bool counterSwing;               // 本次挥刀是格挡反击：伤害已直接结算，跳过判定盒
-        private float nextFootstepTime;          // 下次脚步声触发时刻
-        private int lastFootstepIndex = -1;      // 避免连续两次播同一条脚步采样
         private float nextLandSoundTime;         // 落地音效防抖
         private bool wasGrounded = true;         // 上一帧是否接地，用于检测落地瞬间
        private bool Isequip = false;
@@ -146,6 +142,12 @@ namespace Demo
         {
             CheckGround();   
             stateUpdate();
+            UpdateRunLoopSFX();
+        }
+
+        void OnDisable()
+        {
+            StopRunLoopSFX();
         }
 
         private readonly System.Collections.Generic.HashSet<int> pickedUp = new System.Collections.Generic.HashSet<int>();
@@ -246,17 +248,12 @@ namespace Demo
         public void RunEnter()
         {
             Animator.SetBool("Isrun", true);
-            nextFootstepTime = Time.time + footstepInterval * 0.45f;
+            UpdateRunLoopSFX();
         }
         public void RunUpdate()
         {
             XInput = Input.GetAxisRaw("Horizontal");
-
-            if (IsGrounded && Mathf.Abs(XInput) > 0.01f && Time.time >= nextFootstepTime)
-            {
-                PlayFootstepSFX();
-                nextFootstepTime = Time.time + footstepInterval;
-            }
+            UpdateRunLoopSFX();
 
             if (XInput > 0)
             {
@@ -289,13 +286,14 @@ namespace Demo
         }
         public void RunExit()
         {
-
+            StopRunLoopSFX();
         }
 
         // ——— Jump ———
 
         public void JumpEnter()
         {
+            StopRunLoopSFX();
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpVelocity);
             jumpLeftGround = false;
             jumpEnterTime = Time.time;
@@ -326,6 +324,7 @@ namespace Demo
         // ——— Dash ———
         public void DashEnter()
         {
+            StopRunLoopSFX();
             Animator.SetTrigger("Isdash");
             if (SoundManager.instance != null) SoundManager.instance.PlaySFX(dashSound, 1f, 0.95f, 1.06f);
 
@@ -352,6 +351,7 @@ namespace Demo
         // ——— Attack ——
         public void AttackEnter()
         {
+            StopRunLoopSFX();
             XInput = 0;
             if (Isdead) return;        // 死亡后不能攻击（否则 AnyState→attack 会把 die 动画打断）
 
@@ -393,6 +393,7 @@ namespace Demo
         // ——— Defend ——
         public void DefendEnter()
         {
+            StopRunLoopSFX();
             if (Isdead) return;
             candefend = false;                 // 举盾期间不能再次进防御
             defendEnterTime = Time.time;
@@ -433,6 +434,7 @@ namespace Demo
         // ——— TakeDamage ——
         public void TakeDamageEnter()
         {
+            StopRunLoopSFX();
             XInput = 0;                         
             Animator.SetTrigger("IsTakeDmg");
             takeDamageEnterTime = Time.time;
@@ -454,6 +456,7 @@ namespace Demo
         // ——— Dead ——
         public void DeadEnter()
         {
+            StopRunLoopSFX();
             XInput = 0;                       // 清掉残留的左右输入，否则尸体还会继续滑
             rb.linearVelocity = new Vector2(0, 0);
             rb.gravityScale = 0;
@@ -485,19 +488,26 @@ namespace Demo
         bool CanJump() { return !Isdead && IsGrounded && Input.GetKeyDown(KeyCode.Space); }
         bool CanDash() { return !Isdead && Time.time >= dashCdEnd && Input.GetKeyDown(dashKey); }
 
-        private void PlayFootstepSFX()
+        private void UpdateRunLoopSFX()
         {
             if (SoundManager.instance == null) return;
-            AudioClip clip = footstepSound;
-            if (footstepSounds != null && footstepSounds.Length > 0)
+            if (playerState == PlayerState.Run && IsGrounded && !Isdead &&
+                Mathf.Abs(XInput) > 0.01f && Time.timeScale > 0f && runSound != null)
             {
-                int idx = Random.Range(0, footstepSounds.Length);
-                if (footstepSounds.Length > 1 && idx == lastFootstepIndex)
-                    idx = (idx + 1) % footstepSounds.Length;
-                lastFootstepIndex = idx;
-                if (footstepSounds[idx] != null) clip = footstepSounds[idx];
+                SoundManager.instance.PlayLoopSFX(runSound, runSoundVolume);
             }
-            if (clip != null) SoundManager.instance.PlaySFX(clip, 0.50f, 0.94f, 1.06f);
+            else
+            {
+                StopRunLoopSFX();
+            }
+        }
+
+        private void StopRunLoopSFX()
+        {
+            if (SoundManager.instance != null)
+            {
+                SoundManager.instance.StopLoopSFX(runSound);
+            }
         }
 
         public void ChangeState(PlayerState newState)
@@ -661,7 +671,7 @@ namespace Demo
             Isleft = !attackerOnRight;
             spriteRenderer.flipX = attackerOnRight;
             counterSwing = true;                   
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(parryCounterSound, 1f, 0.96f, 1.05f);
+            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(hitSound, 1f, 0.96f, 1.05f);
             ChangeState(PlayerState.Attack);
 
             monster.TakeDamage(attackDamage * counterDamageMultiplier, gameObject);

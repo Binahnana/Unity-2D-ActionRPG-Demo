@@ -14,6 +14,8 @@ namespace Demo
         private const int SfxPoolSize = 6;
         private AudioSource[] sfxPool;
         private int sfxPoolIndex;
+        private AudioSource loopSfxSource;
+        private float loopSfxVolumeScale = 1f;
 
         private void Awake()
         {
@@ -45,6 +47,15 @@ namespace Demo
                 if (SFX != null) src.outputAudioMixerGroup = SFX.outputAudioMixerGroup;
                 sfxPool[i] = src;
             }
+
+            var loopGo = new GameObject("SFX_LoopChannel");
+            loopGo.transform.SetParent(transform, false);
+            loopSfxSource = loopGo.AddComponent<AudioSource>();
+            loopSfxSource.playOnAwake = false;
+            loopSfxSource.loop = true;
+            loopSfxSource.spatialBlend = 0f;
+            loopSfxSource.volume = baseVol;
+            if (SFX != null) loopSfxSource.outputAudioMixerGroup = SFX.outputAudioMixerGroup;
         }
 
         void Start()
@@ -101,6 +112,38 @@ namespace Demo
             }
         }
 
+        public void PlayLoopSFX(AudioClip clip, float volumeScale = 1f)
+        {
+            if (clip == null)
+            {
+                StopLoopSFX();
+                return;
+            }
+            if (loopSfxSource == null) return;
+
+            loopSfxVolumeScale = Mathf.Clamp01(volumeScale);
+            float baseVol = SFX != null ? SFX.volume : 1f;
+            float targetVol = Mathf.Clamp01(baseVol * loopSfxVolumeScale);
+
+            if (loopSfxSource.clip == clip && loopSfxSource.isPlaying)
+            {
+                loopSfxSource.volume = targetVol;
+                return;
+            }
+
+            loopSfxSource.clip = clip;
+            loopSfxSource.volume = targetVol;
+            loopSfxSource.Play();
+        }
+
+        public void StopLoopSFX(AudioClip expectedClip = null)
+        {
+            if (loopSfxSource == null) return;
+            if (expectedClip != null && loopSfxSource.clip != expectedClip) return;
+            if (loopSfxSource.isPlaying) loopSfxSource.Stop();
+            loopSfxSource.clip = null;
+        }
+
         public void SetBGMVolume(float volume)
         {
             if (BGM != null) BGM.volume = volume;
@@ -115,6 +158,10 @@ namespace Demo
                 {
                     if (sfxPool[i] != null) sfxPool[i].volume = volume;
                 }
+            }
+            if (loopSfxSource != null)
+            {
+                loopSfxSource.volume = Mathf.Clamp01(volume * loopSfxVolumeScale);
             }
         }
 

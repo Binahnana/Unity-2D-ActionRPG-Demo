@@ -52,6 +52,8 @@ namespace Demo
         [Header("音效")]
         [Tooltip("进入攻击状态时播放，音频内的命中点应对齐 attackDelay")]
         public AudioClip attackSound;
+        [Tooltip("攻击音效相对进入攻击状态的延迟（秒）。< 0 时默认跟随 attackDelay；若音频自带前摇蓄力可设为 0")]
+        public float attackSoundDelay = -1f;
 
         public bool spriteFacesLeft = false;
 
@@ -193,7 +195,9 @@ namespace Demo
             canMove = false;
             animator.SetBool("Isrun", false);
             animator.SetTrigger("IsAttack");
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(attackSound, 1f, 0.95f, 1.05f);
+            float soundDelay = attackSoundDelay >= 0f ? attackSoundDelay : attackDelay;
+            if (soundDelay <= 0f) PlayAttackSound();
+            else Invoke(nameof(PlayAttackSound), soundDelay);
             Invoke(nameof(ChangeAttackToPursuit), attackTime);        // 攻击状态时长 = Attack clip 长度
             Invoke(nameof(AttackBox), attackDelay);                   // 前摇：到命中帧才生成判定盒
         }
@@ -207,6 +211,12 @@ namespace Demo
         {
             CancelInvoke(nameof(ChangeAttackToPursuit));
             CancelInvoke(nameof(AttackBox));          // 攻击被打断时，前摇里的判定盒不能再生成，否则会“隔空补刀”
+            CancelInvoke(nameof(PlayAttackSound));
+        }
+        public void PlayAttackSound()
+        {
+            if (currentState != EnemyState.Attack) return;
+            if (SoundManager.instance != null && attackSound != null) SoundManager.instance.PlaySFX(attackSound, 1f, 0.95f, 1.05f);
         }
         public void AttackBox()
         {
