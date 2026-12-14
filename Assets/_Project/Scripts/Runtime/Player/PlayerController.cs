@@ -161,11 +161,11 @@ namespace Demo
 
             switch (tag)
             {
-                case "Handle":    GameManager.Instance.HandleNum += 1;    break;
-                case "HandlePro": GameManager.Instance.handleProNum += 1; break;
-                case "HandleMax": GameManager.Instance.handleMaxNum += 1; break;
-                case "sword":     GameManager.Instance.swordNum += 1;     break;
-                case "firesword": GameManager.Instance.fireswordNum += 1; break;
+                case "Handle": GameManager.Instance.AddItem("handle"); break;
+                case "HandlePro": GameManager.Instance.AddItem("handlepro"); break;
+                case "HandleMax": GameManager.Instance.AddItem("handlemax"); break;
+                case "sword": GameManager.Instance.AddItem("sword"); break;
+                case "firesword": GameManager.Instance.AddItem("firesword"); break;
             }
 
             go.SetActive(false);
@@ -696,22 +696,19 @@ namespace Demo
             currentequip = null;
         }
 
-        // 不含武器加成的"裸攻击力"，存档存这个，不然读档会把加成写死进数值里
+       
         public float BaseAttack
         {
             get { return attackDamage - (Isequip ? EquipBonus(currentequip) : 0f); }
         }
 
 
-        private static int EquipBonus(string name)
+        private static int EquipBonus(string id)
         {
-            switch (name)
-            {
-                case "sword": return 20;
-                case "firesword":return 40;
-                case "holysword": return 500;   
-                default:      return 0;
-            }
+            if (GameManager.Instance == null || GameManager.Instance.ItemConfigs == null)
+                return 0;
+            ItemConfig config = GameManager.Instance.ItemConfigs.GetById(id);//去Json查找id
+            return config != null ? config.attackBonus : 0;//存在返回攻击力，没有返回0
         }
     }
 }

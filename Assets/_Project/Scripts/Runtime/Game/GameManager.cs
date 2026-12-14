@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -10,46 +11,38 @@ namespace Demo
     {
         public static GameManager Instance;
         public PlayerController player;
+        public ItemConfigRepository ItemConfigs { get; private set; }
+        public InventoryModel Inventory { get; private set; }
+        private bool pendingLoad;
 
         private string savePath;
-        public int HandleNum = 3;
-        public int handleProNum = 0;     
-        public int handleMaxNum = 0;
-        public int swordNum = 1;
-        public int fireswordNum = 1;
-        public int holyswordNum = 1;       // 勇者圣剑
-        public bool Equipment = false;
-        public string equippedId;          // 身上装备的武器 id，空 = 没装备
+        [SerializeField] private TextAsset itemsConfigJson;
+        public bool Equipment
+        {
+            get => Inventory != null && Inventory.HasEquippedWeapon;
+            set { if (!value) Inventory?.SetEquippedWeaponDirect(null); }
+        }
+        public string equippedId
+        {
+            get => Inventory != null ? Inventory.EquippedWeaponId : null;
+            set => Inventory?.SetEquippedWeaponDirect(value);
+        }
 
 
-        private bool pendingLoad;
+       
 
         public int GetItemNum(string id)
         {
-            switch (id)
-            {
-                case "handle":    return HandleNum;
-                case "handlepro": return handleProNum;
-                case "handlemax": return handleMaxNum;
-                case "sword":     return swordNum;
-                case "firesword":return fireswordNum;
-                case "holysword": return holyswordNum;
-                default:          return 0;          // 不认识的 id 别默认给药剂数量
-            }
+            return Inventory != null ? Inventory.GetCount(id) : 0;
         }
 
         public void SetItemNum(string id, int num)
         {
-            if (num < 0) num = 0;
-            switch (id)
-            {
-                case "handle":    HandleNum = num;    break;
-                case "handlepro": handleProNum = num; break;
-                case "handlemax": handleMaxNum = num; break;
-                case "sword":     swordNum = num;     break;
-                case "firesword":  fireswordNum = num;break;
-                case "holysword":  holyswordNum = num; break;
-            }
+            Inventory?.SetCount(id, num);
+        }
+        public void AddItem(string id ,int amount = 1)
+        {
+            Inventory?.AddItem(id, amount);
         }
 
 
@@ -62,6 +55,17 @@ namespace Demo
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            ItemConfigs = new ItemConfigRepository();
+            ItemConfigs.LoadFromTextAsset(itemsConfigJson);
+            Inventory = new InventoryModel(ItemConfigs);
+
+            
+            Inventory.SetCount("handle", 3);
+            Inventory.SetCount("handlepro", 1);
+            Inventory.SetCount("handlemax", 1);
+            Inventory.SetCount("sword", 1);
+            Inventory.SetCount("firesword", 1);
+            Inventory.SetCount("holysword", 1);
 
             savePath = Path.Combine(Application.persistentDataPath, "Demo.txt");
             SceneManager.sceneLoaded += OnSceneLoaded;
@@ -100,9 +104,6 @@ namespace Demo
         }
 
 
-        // 所有会被存档的物品 id；加新物品在这里加一个就行
-        private static readonly string[] ItemIds = { "handle", "handlepro", "handlemax", "sword", "firesword", "holysword" };
-
         public void SaveGame()
         {
             if (player == null) { Debug.LogWarning("没有 player，无法保存"); return; }
@@ -116,23 +117,23 @@ namespace Demo
                 "posY=" + player.transform.position.y,
             };
 
-            // 数量直接取 GameManager 自己记的：背包关着的时候格子并不存在，翻 UI 会存不到
-            foreach (string id in ItemIds)
-                lines.Add("item_" + id + "=" + GetItemNum(id));
+            // 遍历 JSON 配置表里的所有物品，自动全部存档
+            if (ItemConfigs != null)
+            {
+                foreach (ItemConfig item in ItemConfigs.AllItems)
+                    lines.Add("item_" + item.id + "=" + GetItemNum(item.id));
+            }
 
             File.WriteAllLines(savePath, lines);
         }
-
 
         public void LoadGame()
         {
             if (!File.Exists(savePath)) { return; }
 
-
             if (player == null)
             {
                 pendingLoad = true;
-
                 return;
             }
 

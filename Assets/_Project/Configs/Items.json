@@ -10,6 +10,24 @@
       "iconPath": "Icons/handle"
     },
     {
+      "id": "handlepro",
+      "displayName": "中型治疗药剂",
+      "description": "恢复100生命值",
+      "itemType": "Consumable",
+      "healValue": 100,
+      "attackBonus": 0,
+      "iconPath": "Icons/handlepro"
+    },
+    {
+      "id": "handlemax",
+      "displayName": "强效治疗药剂",
+      "description": "恢复200生命值",
+      "itemType": "Consumable",
+      "healValue": 200,
+      "attackBonus": 0,
+      "iconPath": "Icons/handlemax"
+    },
+    {
       "id": "sword",
       "displayName": "银质大剑",
       "description": "攻击力提升20点",
@@ -17,6 +35,26 @@
       "healValue": 0,
       "attackBonus": 20,
       "iconPath": "Icons/sword"
+    },
+    {
+      "id": "firesword",
+      "displayName": "火焰匕首",
+      "description": "攻击力提升40点",
+      "itemType": "Weapon",
+      "healValue": 0,
+      "attackBonus": 40,
+      "iconPath": "Icons/firesword"
+    },
+
+    {
+      "id": "holysword",
+      "displayName": "勇者圣剑",
+      "description": "秒杀所有怪物",
+      "itemType": "Weapon",
+      "healValue": 0,
+      "attackBonus": 500,
+      "iconPath": "Icons/holysword"
     }
+
   ]
 }

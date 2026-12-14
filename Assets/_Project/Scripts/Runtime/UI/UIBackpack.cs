@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using Demo.Core;
 
 namespace Demo
 {
@@ -14,8 +15,24 @@ namespace Demo
         public GameObject WeaponSlot;     // 装备栏那一格（只显示当前装备的那把）
         public Transform BackpackParent;
         public UIItemsShowMessage itemMessage;   
-        public UIUseItem useitemMenu;           
+        public UIUseItem useitemMenu;
+        private void OnEnable()
+        {
+            EventCenter.Subscribe<InventoryChangedEvent>(OnInventoryChanged);
+        }
 
+        private void OnDisable()
+        {
+            EventCenter.Unsubscribe<InventoryChangedEvent>(OnInventoryChanged);
+        }
+        private void OnInventoryChanged(InventoryChangedEvent evt)
+        {
+            // 只有背包面板当前打开着时才刷新，关着时不白费性能
+            if (backpackUI != null && backpackUI.activeInHierarchy)
+            {
+                Refresh();
+            }
+        }
         public void backpackopen()
         {
             backpackUI.SetActive(true);
@@ -68,6 +85,7 @@ namespace Demo
             {
                 foreach (GameObject w in Weapons)
                 {
+                  
                     UIBagItem src = w != null ? w.GetComponent<UIBagItem>() : null;
                     if (src != null) AddOne(w, src.itemId, GameManager.Instance.GetItemNum(src.itemId));
                 }
@@ -84,6 +102,12 @@ namespace Demo
             bagItem.UIUseItem = useitemMenu;
             bagItem.backpack = this;
             bagItem.itemId = id;
+            ItemConfig config = GameManager.Instance?.ItemConfigs?.GetById(id);
+            if (config != null)
+            {
+                bagItem.itemName = config.displayName;
+                bagItem.itemDescription = config.description;
+            }
             bagItem.itemcount(num);
         }
 

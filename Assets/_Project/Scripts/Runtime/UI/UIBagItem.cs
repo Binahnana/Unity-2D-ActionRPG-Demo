@@ -39,71 +39,53 @@ namespace Demo
             count.text = Num.ToString();
             itemNum = Num;
         }
-        public void Button1Click()                
+        public void Button1Click()
         {
-            if (equippedSlot) { Unequip(); return; }     // 装备栏那一格：卸下
-            if (itemNum <= 0) return;
-
-            if (isEquipment)
+            if(equippedSlot)
             {
-                Equip();                                 // 装备武器：不消耗数量
+                Unequip();return;
             }
-            else
-            {
-                GameManager.Instance.player.AddHP(healValue);
-                UseOne();
-            }
-        }
-        public void Button2Click()           
-        {
-            if (equippedSlot) return;              
             if (itemNum <= 0) return;
-            UseOne();
+            if(isEquipment)
+            {
+                Equip();
+            }else
+            {
+                var gm = GameManager.Instance;
+                if (gm == null || gm.Inventory == null) return;
+                ItemConfig config = gm.ItemConfigs?.GetById(itemId);
+                float heal = config != null ? config.healValue : healValue;
+                gm.player.AddHP(heal);
+                gm.Inventory.TryConsumeItem(itemId);
+            }
         }
-
-
-        private void UseOne()
+        public void Button2Click()
         {
-            itemNum -= 1;
-            if (itemNum < 0) itemNum = 0;
-
-            GameManager.Instance.SetItemNum(itemId, itemNum);
-            if (backpack != null) backpack.Refresh();
-            else if (count != null) count.text = itemNum.ToString();
+            if (equippedSlot) return;
+            if (itemNum <= 0) return;
+            GameManager.Instance?.Inventory?.TryConsumeItem(itemId);
         }
-
         private void Equip()
         {
             var gm = GameManager.Instance;
-
-            // 已经装着这把（重复点），直接结束，免得又给背包塞一把
-            if (gm.equippedId == itemId) return;
-
-            // 换武器时把旧的那把还回背包，不然它数量是 0、装没装都找不到
-            if (!string.IsNullOrEmpty(gm.equippedId))
-                gm.SetItemNum(gm.equippedId, gm.GetItemNum(gm.equippedId) + 1);
-
-            gm.player.Equip(itemId);
-            gm.SetItemNum(itemId, gm.GetItemNum(itemId) - 1);   // 只拿走一把，别把整叠清空
-            gm.Equipment = true;
-            gm.equippedId = itemId;                      
-            if (backpack != null) backpack.Refresh();
+            if (gm == null || gm.Inventory == null) return;
+            if(gm.Inventory.TryEquipWeapon(itemId,out ItemConfig weaponConfig))
+            {
+                gm.player.Equip(weaponConfig.id);
+                if (backpack != null) backpack.backpacktext();
+            }
         }
-
-
         private void Unequip()
         {
             var gm = GameManager.Instance;
+            if (gm == null || gm.Inventory == null) return;
+            if(gm.Inventory.TryUnequipWeapon(out _))
+            {
+                gm.player.disequeip();
+                if (backpack != null) backpack.backpacktext();
+            }
 
-            // 身上什么都没装备时点这一格，什么都不做（否则会凭空多出一把）
-            if (string.IsNullOrEmpty(gm.equippedId)) return;
-            string id = gm.equippedId;
-
-            gm.player.disequeip();
-            gm.SetItemNum(id, gm.GetItemNum(id) + 1);           // 只还回一把，别把已有数量覆盖成 1
-            gm.Equipment = false;
-            gm.equippedId = null;
-            if (backpack != null) backpack.Refresh();
         }
     }
 }
+
