@@ -208,6 +208,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossSkillEffect
   damage: 35
   attacker: {fileID: 0}
-  skillSound: {fileID: 8300000, guid: 93d4b975c11b9a94884d8cb7238626e6, type: 3}
+  skillSound: {fileID: 0}
   warnTime: 0.5
   lifeTime: 2

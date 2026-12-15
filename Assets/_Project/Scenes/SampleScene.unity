@@ -72824,8 +72824,8 @@ MonoBehaviour:
   knockbackForce: 9
   knockbackTime: 0.18
   EnemyAttackBox: {fileID: 3156367487109342588, guid: ee5645ca7853ee5438df5e875cfa98f6, type: 3}
-  attackSound: {fileID: 8300000, guid: 146b38b419fe9b04aa7b3f314b2c457a, type: 3}
-  attackSoundDelay: 0
+  attackSound: {fileID: 8300000, guid: 018df037d9f49ea49ba2909250b33296, type: 3}
+  attackSoundDelay: -1
   spriteFacesLeft: 1
   attackPoint: {fileID: 384399359}
   attackPoint1: {fileID: 1464761070}
@@ -72835,7 +72835,7 @@ MonoBehaviour:
   Drop1: {fileID: 0}
   Drop2: {fileID: 0}
   Drop3: {fileID: 0}
-  skillCastSound: {fileID: 8300000, guid: b4f5ac09db56c9b479415da899061bbc, type: 3}
+  skillCastSound: {fileID: 8300000, guid: 25eb76f8db75e0c4a8f76475698a6eaa, type: 3}
   SkillEffect: {fileID: 1523607457756091405, guid: b0f0194f903c7414b88c3c7f62b36499, type: 3}
   skillDamage: 35
   skillEffectHeight: 2.5
@@ -85774,9 +85774,9 @@ MonoBehaviour:
   landSound: {fileID: 8300000, guid: 3528e1026c7491c4eaad29a11751a502, type: 3}
   dashSound: {fileID: 8300000, guid: df5e67f4048692447b19fbc2fca7f186, type: 3}
   defendSound: {fileID: 8300000, guid: dd210ef2b9b12334ba92d7a2a8c066e1, type: 3}
-  takeDamageSound: {fileID: 8300000, guid: 17a89d447d8c08941be9f5158f067d1b, type: 3}
+  takeDamageSound: {fileID: 8300000, guid: 506fffcafec7fa34ca903675ba148eeb, type: 3}
   deathSound: {fileID: 8300000, guid: bb241983d7e52db40b7005f70a0cd61c, type: 3}
-  runSound: {fileID: 8300000, guid: b0ae73045d41ebd44b1629314a287128, type: 3}
+  runSound: {fileID: 8300000, guid: b5acc485ca2c79541912cc9bc1863b37, type: 3}
   runSoundVolume: 0.65
   takeDamageTime: 0.4
   CanAttack: 1
