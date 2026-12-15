@@ -31,6 +31,38 @@ namespace Demo.Core
     }
 
     /// <summary>
+    /// Boss 战斗开始事件：Boss 被唤醒时广播，供 Boss 专属大血条 UI 显示血条与名字。
+    /// </summary>
+    public readonly struct BossBattleStartedEvent
+    {
+        public readonly string BossName;
+        public readonly float CurrentHp;
+        public readonly float MaxHp;
+
+        public BossBattleStartedEvent(string bossName, float currentHp, float maxHp)
+        {
+            BossName = bossName;
+            CurrentHp = currentHp;
+            MaxHp = maxHp;
+        }
+    }
+
+    /// <summary>
+    /// Boss 血量变化事件：Boss 受伤时广播，供 Boss 专属大血条 UI 更新主血条与缓冲条。
+    /// </summary>
+    public readonly struct BossHpChangedEvent
+    {
+        public readonly float CurrentHp;
+        public readonly float MaxHp;
+
+        public BossHpChangedEvent(float currentHp, float maxHp)
+        {
+            CurrentHp = currentHp;
+            MaxHp = maxHp;
+        }
+    }
+
+    /// <summary>
     /// 任务完成事件：替代 NPC.cs / Box.cs 里 FindObjectsByType 全场景扫任务物体。
     /// （第 2 课配置表化后，这里会进一步升级为整型 QuestId）
     /// </summary>
@@ -57,6 +89,24 @@ namespace Demo.Core
         {
             ItemId = itemId;
             NewCount = newCount;
+        }
+    }
+
+    /// <summary>
+    /// 战斗命中反馈事件（顿帧 Hitstop + 相机震屏 Camera Shake）。
+    /// 战斗脚本只管发布强度与时长，由 CombatFeelController 统一执行，彻底解耦战斗逻辑与镜头/时间控制。
+    /// </summary>
+    public readonly struct HitFeedbackEvent
+    {
+        public readonly float HitstopDuration; // 顿帧时长（真实世界秒，如普攻 0.045f、弹反 0.09f）
+        public readonly float ShakeIntensity;  // 相机震动幅度（世界单位，如普攻 0.18f、弹反 0.4f）
+        public readonly float ShakeDuration;   // 相机震动持续时间（秒，如 0.12f）
+
+        public HitFeedbackEvent(float hitstopDuration, float shakeIntensity, float shakeDuration = 0.12f)
+        {
+            HitstopDuration = hitstopDuration;
+            ShakeIntensity = shakeIntensity;
+            ShakeDuration = shakeDuration;
         }
     }
 }

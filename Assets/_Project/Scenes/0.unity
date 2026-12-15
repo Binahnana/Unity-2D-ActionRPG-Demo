@@ -499,14 +499,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   player: {fileID: 0}
-  HandleNum: 3
-  handleProNum: 0
-  handleMaxNum: 0
-  swordNum: 1
-  fireswordNum: 1
-  holyswordNum: 1
-  Equipment: 0
-  equippedId: 
+  itemsConfigJson: {fileID: 4900000, guid: 9f09528cebbd9bd40b3578d6a5b31e9b, type: 3}
+  enemiesConfigJson: {fileID: 4900000, guid: f9741b7eb1db09e4a8d8502531bfa17a, type: 3}
 --- !u!4 &438946382
 Transform:
   m_ObjectHideFlags: 0

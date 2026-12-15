@@ -1,3 +1,4 @@
+using Demo.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,19 +14,22 @@ namespace Demo
         Die,
         Skill      // 只有 Boss 用；放在最后是为了不打乱上面几个已经存进场景的编号
     }
-    public class EnemyController : MonoBehaviour
+    public abstract class EnemyController : MonoBehaviour, IDamageable
     {
         public Transform left;
         public Transform right;
+        public string enemyId;
         public float HPmax = 100f;
         public float HPnow;
         public Slider Slider;
         private SpriteRenderer spriteRenderer;
+        private SpriteHitFlash spriteHitFlash;
         private Collider2D detectCollider;
         public Animator animator;
         private bool isright = true;
         public Rigidbody2D rb;
         public EnemyState currentState = EnemyState.Move;
+        public bool IsDead => currentState == EnemyState.Die;
         public float speed = 2f;
         public float Attacklength = 1;
 
@@ -43,7 +47,7 @@ namespace Demo
 
         public float knockbackTime = 0.18f;
 
-        private float knockbackUntil;            
+        private float knockbackUntil;
 
         protected virtual bool CanBeKnockedBack => true;
 
@@ -68,12 +72,51 @@ namespace Demo
 
 
 
-        protected bool canMove = true;       
-        protected Transform playerTarget;        
-        private PlayerController playerScript;     
+        protected bool canMove = true;
+        protected Transform playerTarget;
+        private PlayerController playerScript;
+
+        // ——— 面向对象状态机（6 个基础状态） ———
+        public StateMachine StateMachine { get; private set; }
+        protected EnemyStateBase IdleState { get; private set; }
+        protected EnemyStateBase MoveState { get; private set; }
+        protected EnemyStateBase PursuitState { get; private set; }
+        protected EnemyStateBase AttackState { get; private set; }
+        protected EnemyStateBase TakeDamageState { get; private set; }
+        protected EnemyStateBase DieState { get; private set; }
+
+        // 供状态类使用的内部访问器：不暴露序列化字段，只补齐跨类读写入口
+        internal bool CanMove
+        {
+            get => canMove;
+            set => canMove = value;
+        }
+
+        internal bool IsRight => isright;
+
+        internal Transform PlayerTarget
+        {
+            get => playerTarget;
+            set => playerTarget = value;
+        }
+
+        protected virtual void Awake()
+        {
+            StateMachine = new StateMachine();
+            IdleState = new EnemyIdleState(this, StateMachine);
+            MoveState = new EnemyMoveState(this, StateMachine);
+            PursuitState = new EnemyPursuitState(this, StateMachine);
+            AttackState = new EnemyAttackState(this, StateMachine);
+            TakeDamageState = new EnemyTakeDamageState(this, StateMachine);
+            DieState = new EnemyDieState(this, StateMachine);
+            spriteHitFlash = GetComponent<SpriteHitFlash>();
+            if (spriteHitFlash == null) spriteHitFlash = GetComponentInChildren<SpriteHitFlash>();
+        }
 
         void Start()
         {
+            ApplyConfig();
+
             spriteRenderer = GetComponent<SpriteRenderer>();
             foreach (Collider2D c in GetComponentsInChildren<Collider2D>(true))
             {
@@ -81,41 +124,44 @@ namespace Demo
             }
             currentState = EnemyState.Move;
             SetDir(isright);
-            MoveEnter();
+            StateMachine.Initialize(MoveState);
             HPnow = HPmax;
         }
 
+        /// <summary>
+        /// 从 Enemies.json 把当前 enemyId 对应的数值应用到本组件（留给你亲手完成！）。
+        /// </summary>
+        protected virtual void ApplyConfig()
+        {
+            if (GameManager.Instance == null || GameManager.Instance.EnemyConfigs == null || string.IsNullOrEmpty(enemyId))
+                return;
+
+            EnemyConfig cfg = GameManager.Instance.EnemyConfigs.GetById(enemyId);
+            if (cfg == null)
+            {
+                Debug.LogWarning($"[EnemyController] 找不到 enemyId = {enemyId} 的怪物配置，保留 Inspector 上的数值。");
+                return;
+            }
+
+            HPmax = cfg.hpMax;
+            speed = cfg.speed;
+            Attacklength = cfg.attackLength;
+            attackDelay = cfg.attackDelay;
+            attackTime = cfg.attackTime;
+            hurtTime = cfg.hurtTime;
+            dieTime = cfg.dieTime;
+            knockbackForce = cfg.knockbackForce;
+            knockbackTime = cfg.knockbackTime;
+
+        }
 
         void Update()
         {
-            switch (currentState)
-            {
-                case EnemyState.Idle:
-                    IdleUpdate();
-                    break;
-                case EnemyState.Move:
-                    MoveUpdate();
-                    break;
-                case EnemyState.Pursuit:
-                    PursuitUpdate();
-                    break;
-                case EnemyState.Attack:
-                    AttackUpdate();
-                    break;
-                case EnemyState.TakeDamage:
-                    TakeDamageUpdate();
-                    break;
-                case EnemyState.Die:
-                    DieUpdate();
-                    break;
-                case EnemyState.Skill:
-                    SkillUpdate();
-                    break;
-            }
+            StateMachine?.Update();
         }
         public void FixedUpdate()
         {
-            if (Time.time < knockbackUntil) return;   
+            if (Time.time < knockbackUntil) return;
             if (canMove)
             { rb.linearVelocityX = (isright ? 1 : -1) * speed; }
             else
@@ -124,95 +170,33 @@ namespace Demo
             }
 
         }
-        #region
-        //Idle状态
-        public virtual void IdleEnter()
-        {
-            canMove = false;
-            animator.SetBool("Isrun",false);
-            Invoke(nameof(ChangeIdleToMove), 2f);
 
-        }
-        public virtual void IdleUpdate()
+        public virtual void ChangeState(EnemyState newState, bool force = false)
         {
+            if (newState == currentState) return;
+            if (currentState == EnemyState.Die) return;
+            if (!force && currentState == EnemyState.Attack) return;
 
+            EnemyStateBase target = ResolveState(newState);
+            if (target == null) return;
+
+            StateMachine.ChangeState(target);
         }
-        public virtual void IdleExit()
+
+        private EnemyStateBase ResolveState(EnemyState state)
         {
-            CancelInvoke(nameof(ChangeIdleToMove));
-        }
-        //Move状态
-        public virtual void MoveEnter()
-        {
-            canMove = true;
-            animator.SetBool("Isrun", true);
-        }
-        public virtual void MoveUpdate()
-        {
-            if (transform.position.x > right.position.x && isright)
+            switch (state)
             {
-                ChangeState(EnemyState.Idle);
-            }
-            else if (transform.position.x < left.position.x && !isright)
-            {
-                ChangeState(EnemyState.Idle);
-            }
-         }
-        public virtual void MoveExit()
-        {
-
-        }
-        //Pursuit状态
-        public virtual void PursuitEnter()
-        {
-            canMove = true;
-            animator.SetBool("Isrun", true);
-        }
-        public virtual void PursuitUpdate()
-        {
-            if (TargetLost())        // 目标丢失，或玩家已经死亡 → 不追尸体，回去巡逻
-            {
-                playerTarget = null;
-                ChangeState(EnemyState.Move);
-                return;
-            }
-
-            SetDir(playerTarget.position.x >= transform.position.x);
-
-            if(Mathf.Abs(playerTarget.position.x - transform.position.x) <= Attacklength)
-            {
-
-                ChangeState(EnemyState.Attack);
+                case EnemyState.Idle: return IdleState;
+                case EnemyState.Move: return MoveState;
+                case EnemyState.Pursuit: return PursuitState;
+                case EnemyState.Attack: return AttackState;
+                case EnemyState.TakeDamage: return TakeDamageState;
+                case EnemyState.Die: return DieState;
+                default: return null;
             }
         }
-        public virtual void PursuitExit()
-        {
 
-        }
-        //Attack状态
-        public virtual void AttackEnter()
-        {
-            canMove = false;
-            animator.SetBool("Isrun", false);
-            animator.SetTrigger("IsAttack");
-            float soundDelay = attackSoundDelay >= 0f ? attackSoundDelay : attackDelay;
-            if (soundDelay <= 0f) PlayAttackSound();
-            else Invoke(nameof(PlayAttackSound), soundDelay);
-            Invoke(nameof(ChangeAttackToPursuit), attackTime);        // 攻击状态时长 = Attack clip 长度
-            Invoke(nameof(AttackBox), attackDelay);                   // 前摇：到命中帧才生成判定盒
-        }
-
-        public virtual void AttackUpdate()
-        {
-            // 兜底：万一攻击定时器丢了（物体被停用等），也不能永远卡在 Attack
-            if (!IsInvoking(nameof(ChangeAttackToPursuit))) ChangeAttackToPursuit();
-        }
-        public virtual void AttackExit()
-        {
-            CancelInvoke(nameof(ChangeAttackToPursuit));
-            CancelInvoke(nameof(AttackBox));          // 攻击被打断时，前摇里的判定盒不能再生成，否则会“隔空补刀”
-            CancelInvoke(nameof(PlayAttackSound));
-        }
         public void PlayAttackSound()
         {
             if (currentState != EnemyState.Attack) return;
@@ -232,108 +216,15 @@ namespace Demo
         }
 
         // 目标是否已经不可用：从没发现过 / 被销毁 / 玩家已死亡
-        bool TargetLost()
+        internal bool TargetLost()
         {
             if (playerTarget == null) return true;
             if (playerScript == null && player != null) playerScript = player.GetComponent<PlayerController>();
             return playerScript != null && playerScript.IsDead;
         }
-        //TakeDamage状态
-        public virtual void TakeDamageEnter()
-        {
-            canMove = false;                       // 受击硬直：先站住
-            animator.SetBool("Isrun", false);
-            animator.SetTrigger("IsTakeDmg");
-            Invoke(nameof(ChangeTakeDamageToPursuit), hurtTime);      // 受击硬直时长 = 受击动画长度
-        }
-        public virtual void TakeDamageUpdate()
-        {
 
-        }
-        public virtual void TakeDamageExit()
-        {
-            CancelInvoke(nameof(ChangeTakeDamageToPursuit));
-        }
-        //Die状态
-        public virtual void DieEnter()
-        {
-            animator.SetTrigger("IsDie");
-            canMove = false;
-            animator.SetBool("Isrun", false);
-            CancelInvoke();            // 尸体不该再有前摇盒子/状态定时器冒出来
-            Destroy(gameObject, dieTime);
-            Invoke(nameof(DeadDrop), 1f);
-        }
-        public virtual void DieUpdate()
-        {
-
-        }
-        public virtual void DieExit()
-        {
-
-        }
-        #endregion
-        public virtual void ChangeState(EnemyState newState, bool force = false)
-        {
-            if (newState == currentState) return;   
-            if (currentState == EnemyState.Die) return;  
-            if (!force && (currentState == EnemyState.Attack || currentState == EnemyState.Skill)) return;
-
-            switch (currentState)
-            {
-                case EnemyState.Idle:
-                    IdleExit();
-                    break;
-                case EnemyState.Move:
-                    MoveExit();
-                    break;
-                case EnemyState.Pursuit:
-                    PursuitExit();
-                    break;
-                case EnemyState.Attack:
-                    AttackExit();
-                    break;
-                case EnemyState.TakeDamage:
-                    TakeDamageExit();
-                    break;
-                case EnemyState.Die:
-                    DieExit();
-                    break;
-                case EnemyState.Skill:
-                    SkillExit();
-                    break;
-            }
-            currentState = newState;
-            switch (newState)
-            {
-                case EnemyState.Idle:
-                    IdleEnter();
-                    break;
-                case EnemyState.Move:
-                    MoveEnter();
-                    break;
-                case EnemyState.Pursuit:
-                    PursuitEnter();
-                    break;
-                case EnemyState.Attack:
-                    AttackEnter();
-                    break;
-                case EnemyState.TakeDamage:
-                    TakeDamageEnter();
-                    break;
-                case EnemyState.Die:
-                    DieEnter();
-                    break;
-                case EnemyState.Skill:
-                    SkillEnter();
-                    break;
-            }
-        }
-        public virtual void SkillEnter() { }
-        public virtual void SkillUpdate() { }
-        public virtual void SkillExit() { }
         public void ChangeIdleToMove()
-        { 
+        {
             SetDir(!isright);
             ChangeState(EnemyState.Move);
         }
@@ -359,7 +250,7 @@ namespace Demo
         }
 
 
-        void SetDir(bool toRight)
+        internal void SetDir(bool toRight)
         {
             isright = toRight;
 
@@ -378,30 +269,33 @@ namespace Demo
         {
             if (attacker == null || currentState == EnemyState.Die) return;
             var ps = attacker.GetComponent<PlayerController>();
-            if (ps == null || ps.IsDead) return;        
+            if (ps == null || ps.IsDead) return;
             player = attacker;
             playerTarget = attacker.transform;
             playerScript = ps;
-            SetDir(attacker.transform.position.x >= transform.position.x);   
+            SetDir(attacker.transform.position.x >= transform.position.x);
         }
 
         public void TakeDamage(float damage, GameObject attacker = null)
         {
-            if (currentState == EnemyState.Die) return;  
-            AcquireAttacker(attacker != null ? attacker : player);  
-            damage = Mathf.RoundToInt(damage * Random.Range(0.8f, 1.3f));   
-            HPnow -= damage;      
-            ChangeState(EnemyState.TakeDamage, true);     
+            if (currentState == EnemyState.Die) return;
+            AcquireAttacker(attacker != null ? attacker : player);
+            damage = Mathf.RoundToInt(damage * Random.Range(0.8f, 1.3f));
+            HPnow -= damage;
+            ChangeState(EnemyState.TakeDamage, true);
             if (HPnow <= 0f)
             {
-                HPnow = 0f;                                  
-                ChangeState(EnemyState.Die, true);        
+                HPnow = 0f;
+                ChangeState(EnemyState.Die, true);
             }
             else
             {
-                ApplyKnockback(attacker != null ? attacker : player);  
+                ApplyKnockback(attacker != null ? attacker : player);
             }
-            ShowDamageUI(damage);                           
+            ShowDamageUI(damage);
+            spriteHitFlash?.TriggerFlash();
+            EventCenter.Publish(new HitFeedbackEvent(0.045f, 0.18f, 0.12f));
+
         }
 
 

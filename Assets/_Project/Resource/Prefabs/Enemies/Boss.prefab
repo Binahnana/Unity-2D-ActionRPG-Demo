@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5404703173779567611}
   - component: {fileID: 5383890275999316034}
   - component: {fileID: 1385411708551987308}
+  - component: {fileID: 1364669167114642863}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -180,7 +181,7 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
+    pivot: {x: 0.7629, y: 0.3204}
     oldSize: {x: 1.4, y: 0.93}
     newSize: {x: 1.4, y: 0.93}
     adaptiveTilingThreshold: 0.5
@@ -189,3 +190,18 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.4, y: 0.93}
   m_EdgeRadius: 0
+--- !u!114 &1364669167114642863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2619719506627219477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49d6fd9a558f14943a30672a28abaf7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Demo.Runtime::Demo.SpriteHitFlash
+  spriteRenderer: {fileID: 0}
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  defaultDuration: 0.08

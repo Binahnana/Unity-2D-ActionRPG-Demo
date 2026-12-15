@@ -19,7 +19,7 @@ namespace Demo
         Dead
     }
 
-    public class PlayerController : MonoBehaviour
+    public class PlayerController : MonoBehaviour, IDamageable
     {
         public PlayerState playerState = PlayerState.Idle;
         public float movespeed;
@@ -29,6 +29,7 @@ namespace Demo
         public Animator Animator;
         public bool Isleft = true;
         public SpriteRenderer spriteRenderer;
+        public SpriteHitFlash spriteHitFlash;
         public float HPmax = 100f;
         public float HPnow;
         internal bool Isdead = false;
@@ -126,6 +127,8 @@ namespace Demo
             DefendState = new PlayerDefendState(this, StateMachine);
             TakeDamageState = new PlayerTakeDamageState(this, StateMachine);
             DeadState = new PlayerDeadState(this, StateMachine);
+            spriteHitFlash = GetComponent<SpriteHitFlash>();
+            if (spriteHitFlash == null) spriteHitFlash = GetComponentInChildren<SpriteHitFlash>();
         }
         void Start()
         {
@@ -366,6 +369,8 @@ namespace Demo
             if (StateMachine != null && StateMachine.CurrentState == DashState) return;
             HPnow -= damage;
             Slider.value = HPnow / HPmax;
+            spriteHitFlash?.TriggerFlash();
+            EventCenter.Publish(new HitFeedbackEvent(0.05f, 0.22f, 0.12f));
             if (HPnow <= 0)
             {
                 ChangeState(PlayerState.Dead);
@@ -390,8 +395,8 @@ namespace Demo
         {
             if (attacker == null) return;
             if (Time.time < counterCdEnd) return;
-            var monster = attacker.GetComponent<EnemyController>();
-            if (monster == null) return;
+            var target = attacker.GetComponent<IDamageable>();
+            if (target == null || target.IsDead) return;
             counterCdEnd = Time.time + countercooldowntime;
 
 
@@ -402,7 +407,9 @@ namespace Demo
             if (SoundManager.instance != null) SoundManager.instance.PlaySFX(hitSound, 1f, 0.96f, 1.05f);
             ChangeState(PlayerState.Attack);
 
-            monster.TakeDamage(attackDamage * counterDamageMultiplier, gameObject);
+            target.TakeDamage(attackDamage * counterDamageMultiplier, gameObject);
+            
+            EventCenter.Publish(new HitFeedbackEvent(0.09f, 0.4f, 0.15f));
         }
         public void AddHP(float hp)
         {

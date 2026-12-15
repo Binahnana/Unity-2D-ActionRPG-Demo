@@ -12,11 +12,13 @@ namespace Demo
         public static GameManager Instance;
         public PlayerController player;
         public ItemConfigRepository ItemConfigs { get; private set; }
+        public EnemyConfigRepository EnemyConfigs { get; private set; }
         public InventoryModel Inventory { get; private set; }
         private bool pendingLoad;
 
         private string savePath;
         [SerializeField] private TextAsset itemsConfigJson;
+        [SerializeField] private TextAsset enemiesConfigJson;
         public bool Equipment
         {
             get => Inventory != null && Inventory.HasEquippedWeapon;
@@ -57,6 +59,8 @@ namespace Demo
             DontDestroyOnLoad(gameObject);
             ItemConfigs = new ItemConfigRepository();
             ItemConfigs.LoadFromTextAsset(itemsConfigJson);
+            EnemyConfigs = new EnemyConfigRepository();
+            EnemyConfigs.LoadFromTextAsset(enemiesConfigJson);
             Inventory = new InventoryModel(ItemConfigs);
 
             
