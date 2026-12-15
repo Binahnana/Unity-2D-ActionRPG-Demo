@@ -25,13 +25,13 @@ namespace Demo
         public float movespeed;
         public Slider Slider;
         public Rigidbody2D rb;
-        private float XInput;
+        internal float XInput;
         public Animator Animator;
         public bool Isleft = true;
         public SpriteRenderer spriteRenderer;
         public float HPmax = 100f;
         public float HPnow;
-        private bool Isdead = false;
+        internal bool Isdead = false;
         public bool IsDead { get { return Isdead; } }   // 只读死亡标记，给怪物/AI/触发器查询用
 
         [Header("跳跃")]
@@ -93,24 +93,15 @@ namespace Demo
 
         public float countercooldowntime = 3f;
 
-        private bool IsGrounded = true;          // 脚底探测盒是否贴着地
+        internal bool IsGrounded = true;          // 脚底探测盒是否贴着地
         private bool groundedNow;
         private bool airborneFlagSent;           // IsAirborne 只在变化时写一次，别每帧刷
-        private bool jumpLeftGround;             // 这次跳已经真正离过地：落地才算跳完（防止刚起跳那一帧被判成已落地）
-        private float jumpEnterTime;             // 进入 Jump 的时刻，给 maxJumpTime 兜底用
-        private bool attackingNow;
-        private float attackEnterTime;           // 进入 Attack 的时刻，给攻击兜底用
-        private PlayerState previousState;
-        private float dashEnterTime;             // 进入 Dash 的时刻
-        private float dashDir;                   // 冲刺方向：-1 左 / 1 右，进入时按面向锁死
-        private float dashCdEnd;                 // 冲刺 CD 结束时刻，Time.time >= 它才能再冲
-        private float takeDamageEnterTime;       // 进入 TakeDamage 的时刻
-        private float defendEnterTime;           // 进入 Defend 的时刻：举盾最多 defendtime 秒
+        internal float dashCdEnd;                 // 冲刺 CD 结束时刻，Time.time >= 它才能再冲
         private float counterCdEnd;              // 反击 CD 结束时刻，Time.time >= 它才能再反击
-        private bool counterSwing;               // 本次挥刀是格挡反击：伤害已直接结算，跳过判定盒
+        internal bool counterSwing;              // 本次挥刀是格挡反击：伤害已直接结算，跳过判定盒
         private float nextLandSoundTime;         // 落地音效防抖
         private bool wasGrounded = true;         // 上一帧是否接地，用于检测落地瞬间
-       private bool Isequip = false;
+        private bool Isequip = false;
         private string currentequip;
 
 
@@ -125,23 +116,34 @@ namespace Demo
             if (rb == null) rb = GetComponent<Rigidbody2D>();
             if (Animator == null) Animator = GetComponent<Animator>();
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+
+            StateMachine = new StateMachine();
+            IdleState = new PlayerIdleState(this, StateMachine);
+            RunState = new PlayerRunState(this, StateMachine);
+            JumpState = new PlayerJumpState(this, StateMachine);
+            DashState = new PlayerDashState(this, StateMachine);
+            AttackState = new PlayerAttackState(this, StateMachine);
+            DefendState = new PlayerDefendState(this, StateMachine);
+            TakeDamageState = new PlayerTakeDamageState(this, StateMachine);
+            DeadState = new PlayerDeadState(this, StateMachine);
         }
         void Start()
         {
-
             playerState = PlayerState.Idle;
             Animator.SetBool("Isrun", false);
             Animator.SetBool("IsAirborne", false);
 
-            CanAttack = true;                    
+            CanAttack = true;
             HPnow = HPmax;
             Slider.value = HPnow / HPmax;
+
+            StateMachine.Initialize(IdleState);
         }
 
         void Update()
         {
-            CheckGround();   
-            stateUpdate();
+            CheckGround();
+            StateMachine.Update();
             UpdateRunLoopSFX();
         }
 
@@ -176,319 +178,44 @@ namespace Demo
 
         void FixedUpdate()
         {
-            FixMove();
-        }
-        public void stateUpdate()
-        {
-            switch (playerState)
-            {
-                case PlayerState.Idle:
-                    IdleUpdate();
-                    break;
-                case PlayerState.Run:
-                    RunUpdate();
-                    break;
-                case PlayerState.Jump:
-                    JumpUpdate();
-                    break;
-                case PlayerState.Dash:
-                    DashUpdate();
-                    break;
-                case PlayerState.Attack:
-                    AttackUpdate();
-                    break;
-                case PlayerState.Defend:
-                    DefendUpdate();
-                    break;
-                case PlayerState.TakeDamage:
-                    TakeDamageUpdate();
-                    break;
-                case PlayerState.Dead:
-                    DeadUpdate();
-                    break;
-            }
-        }
-        // ——— Idle ———
-        public void IdleEnter()
-        {
-            Animator.SetBool("Isrun", false);
-        }
-        public void IdleUpdate()
-        {
-            XInput = Input.GetAxisRaw("Horizontal");
-            if (XInput != 0)
-            {
-                ChangeState(PlayerState.Run);
-            }
-            else if (CanJump())
-            {
-                ChangeState(PlayerState.Jump);
-            }
-            else if (CanDash())
-            {
-                ChangeState(PlayerState.Dash);
-            }
-            if (Input.GetKeyDown(KeyCode.J) && CanAttack)
-            {
-                ChangeState(PlayerState.Attack);
-                return;
-            }
-            if (Input.GetKeyDown(KeyCode.K) && CanAttack && candefend)
-            {
-                ChangeState(PlayerState.Defend);
-                return;
-            }
-        }
-        public void IdleExit()
-        {
-
+            StateMachine.FixedUpdate();
         }
 
-        // ——— Run ———
-        public void RunEnter()
-        {
-            Animator.SetBool("Isrun", true);
-            UpdateRunLoopSFX();
-        }
-        public void RunUpdate()
-        {
-            XInput = Input.GetAxisRaw("Horizontal");
-            UpdateRunLoopSFX();
+        // ——— 面向对象状态机（8 个状态已全部迁移到 States/ 目录） ———
+        public StateMachine StateMachine { get; private set; }
+        internal IState IdleState { get; private set; }
+        internal IState RunState { get; private set; }
+        internal IState JumpState { get; private set; }
+        internal IState DashState { get; private set; }
+        internal IState AttackState { get; private set; }
+        internal IState DefendState { get; private set; }
+        internal IState TakeDamageState { get; private set; }
+        internal IState DeadState { get; private set; }
 
-            if (XInput > 0)
+        internal void SetFacing(float horizontalInput)
+        {
+            if (horizontalInput > 0f)
             {
                 Isleft = false;
                 spriteRenderer.flipX = true;
             }
-            else if (XInput < 0)
+            else if (horizontalInput < 0f)
             {
                 Isleft = true;
                 spriteRenderer.flipX = false;
             }
-            else if (!(XInput != 0))
-            {
-                ChangeState(PlayerState.Idle);
-            }
-            if (Input.GetKeyDown(KeyCode.J) && CanAttack)
-            {
-                ChangeState(PlayerState.Attack);
-                return;
-            }
-
-            if (Input.GetKeyDown(KeyCode.K) && CanAttack && candefend)
-            {
-                ChangeState(PlayerState.Defend);
-                return;
-            }
-            if (CanJump()) ChangeState(PlayerState.Jump);
-
-            if (CanDash()) ChangeState(PlayerState.Dash);
-        }
-        public void RunExit()
-        {
-            StopRunLoopSFX();
         }
 
-        // ——— Jump ———
-
-        public void JumpEnter()
-        {
-            StopRunLoopSFX();
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpVelocity);
-            jumpLeftGround = false;
-            jumpEnterTime = Time.time;
-            Animator.SetBool("IsAirborne", true);
-            airborneFlagSent = true;
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(jumpSound, 0.95f, 0.95f, 1.07f);
-        }
-        public void JumpUpdate()
-        {
-
-            if (Isdead) { ChangeState(PlayerState.Idle); return; }
-
-
-            XInput = Input.GetAxisRaw("Horizontal");
-            if (XInput > 0) { Isleft = false; spriteRenderer.flipX = true; }
-            else if (XInput < 0) { Isleft = true; spriteRenderer.flipX = false; }
-
-            if (!IsGrounded) jumpLeftGround = true;
-            else if (jumpLeftGround) ChangeState(XInput != 0 ? PlayerState.Run : PlayerState.Idle);
-
-            else if (Time.time - jumpEnterTime > maxJumpTime) ChangeState(PlayerState.Idle);
-
-            // 空中也要能冲刺：独立判断，不被上面落地那串 if/else 吃掉
-            if (CanDash()) ChangeState(PlayerState.Dash);
-        }
-        public void JumpExit() { }
-
-        // ——— Dash ———
-        public void DashEnter()
-        {
-            StopRunLoopSFX();
-            Animator.SetTrigger("Isdash");
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(dashSound, 1f, 0.95f, 1.06f);
-
-            Animator.SetBool("IsAirborne", false);
-            dashEnterTime = Time.time;
-            dashDir = Isleft ? -1f : 1f;
-        }
-        public void DashUpdate()
-        {
-            if (Isdead) { ChangeState(PlayerState.Idle); return; }
-
-            XInput = Input.GetAxisRaw("Horizontal");   // 只为结束后决定回 Run 还是 Idle
-            if (Time.time - dashEnterTime >= dashTime)
-            {
-                dashCdEnd = Time.time + dashCooldown;   // 冲刺结束才开始算 CD
-                ChangeState(XInput != 0 ? PlayerState.Run : PlayerState.Idle);
-            }
-        }
-        public void DashExit()
-        {
-            airborneFlagSent = false;
-        }
-
-        // ——— Attack ——
-        public void AttackEnter()
-        {
-            StopRunLoopSFX();
-            XInput = 0;
-            if (Isdead) return;        // 死亡后不能攻击（否则 AnyState→attack 会把 die 动画打断）
-
-            attackingNow = false;
-            CanAttack = false;
-            attackEnterTime = Time.time;
-            Animator.SetTrigger("Isattack");
-            Invoke(nameof(AttackBox), 0.2f);
-            if (!counterSwing && SoundManager.instance != null)
-            {
-                if (attackSound != null) SoundManager.instance.PlaySFX(attackSound, 1f, 0.93f, 1.07f);
-                else SoundManager.instance.PlaySFX(0);
-            }
-        }
-        public void AttackUpdate()
-        {
-            if (DetectAttack())
-            {
-                attackingNow = true;
-                return;
-            }
-
-            if (attackingNow)
-            {
-                ChangeState(previousState);   
-                return;
-            }
-
-
-            if (Time.time - attackEnterTime > 0.5f) ChangeState(previousState);
-        }
-        public void AttackExit()
-        {
-            CancelInvoke(nameof(AttackBox));
-            counterSwing = false;                
-            attackingNow = false;
-            CanAttack = true;
-        }
-        // ——— Defend ——
-        public void DefendEnter()
-        {
-            StopRunLoopSFX();
-            if (Isdead) return;
-            candefend = false;                 // 举盾期间不能再次进防御
-            defendEnterTime = Time.time;
-            XInput = 0;
-            rb.linearVelocityX = 0;
-            CanAttack = false;
-            Animator.SetBool("Isdefend", true);
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(defendSound, 0.9f, 0.96f, 1.05f);
-        }
-        public void DefendUpdate()
+        internal void ApplyHorizontalMovement()
         {
             if (Isdead) return;
-
-            // 松开 K、或举盾到 defendtime 上限 → 收盾
-            if (!Input.GetKey(KeyCode.K) || Time.time - defendEnterTime >= defendtime)
-            {
-                XInput = Input.GetAxisRaw("Horizontal");
-                ChangeState(XInput != 0 ? PlayerState.Run : PlayerState.Idle);
-                return;
-            }
-
-            // 反击斩播完、盾还没放下来 → 回到举盾姿势继续格挡
-            if (!Animator.GetBool("Isdefend"))
-            {
-                var st = Animator.GetCurrentAnimatorStateInfo(0);
-                if (!st.IsName("attack") && !Animator.IsInTransition(0))
-                    Animator.SetBool("Isdefend", true);
-            }
-        }
-        public void DefendExit()
-        {
-            Animator.SetBool("Isdefend", false);
-            CanAttack = true;
-            // 冷却从"收盾"开始算，收盾 defendcooldowntime 秒后才能再举
-            CancelInvoke(nameof(setcandefend));
-            Invoke(nameof(setcandefend), defendcooldowntime);
-        }
-        // ——— TakeDamage ——
-        public void TakeDamageEnter()
-        {
-            StopRunLoopSFX();
-            XInput = 0;                         
-            Animator.SetTrigger("IsTakeDmg");
-            takeDamageEnterTime = Time.time;
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(takeDamageSound, 1f, 0.94f, 1.06f);
-        }
-        public void TakeDamageUpdate()
-        {
-            if (Isdead) return;
-
-            if (Time.time - takeDamageEnterTime < takeDamageTime) return;  
-
-            XInput = Input.GetAxisRaw("Horizontal");   
-            ChangeState(XInput != 0 ? PlayerState.Run : PlayerState.Idle);
-        }
-        public void TakeDamageExit()
-        {
-
-        }
-        // ——— Dead ——
-        public void DeadEnter()
-        {
-            StopRunLoopSFX();
-            XInput = 0;                       // 清掉残留的左右输入，否则尸体还会继续滑
-            rb.linearVelocity = new Vector2(0, 0);
-            rb.gravityScale = 0;
-            Isdead = true;
-            HPnow = 0f;
-            Animator.ResetTrigger("IsTakeDmg");
-            Animator.ResetTrigger("Isattack");
-            Animator.ResetTrigger("Isdash");
-            Animator.SetBool("Isdefend", false);
-            Animator.SetBool("Isrun", false);
-            Animator.SetBool("IsAirborne", false);
-            Animator.SetBool("Isdead", true);
-            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(deathSound, 1f, 0.97f, 1.03f);
-
-            // 只广播"玩家死了"，怎么弹、弹多慢由 UI 自己决定（UIDeath 订阅）
-            EventCenter.Publish(new PlayerDeadEvent());
-        }
-        public void DeadUpdate()
-        {
-
-        }
-        public void DeadExit()
-        {
-
+            rb.linearVelocity = new Vector2(XInput * movespeed, rb.linearVelocity.y);
         }
 
+        internal bool CanJump() { return !Isdead && IsGrounded && Input.GetKeyDown(KeyCode.Space); }
+        internal bool CanDash() { return !Isdead && Time.time >= dashCdEnd && Input.GetKeyDown(dashKey); }
 
-        bool CanJump() { return !Isdead && IsGrounded && Input.GetKeyDown(KeyCode.Space); }
-        bool CanDash() { return !Isdead && Time.time >= dashCdEnd && Input.GetKeyDown(dashKey); }
-
-        private void UpdateRunLoopSFX()
+        internal void UpdateRunLoopSFX()
         {
             if (SoundManager.instance == null) return;
             if (playerState == PlayerState.Run && IsGrounded && !Isdead &&
@@ -502,7 +229,7 @@ namespace Demo
             }
         }
 
-        private void StopRunLoopSFX()
+        internal void StopRunLoopSFX()
         {
             if (SoundManager.instance != null)
             {
@@ -512,50 +239,25 @@ namespace Demo
 
         public void ChangeState(PlayerState newState)
         {
-            if (newState == playerState) return;
-            if (newState == PlayerState.Attack) previousState = playerState;
-            switch (playerState)                     
-            {
-                case PlayerState.Idle: IdleExit(); break;
-                case PlayerState.Run: RunExit(); break;
-                case PlayerState.Jump: JumpExit(); break;
-                case PlayerState.Dash: DashExit(); break;
-                case PlayerState.Attack: AttackExit(); break;
-                case PlayerState.Defend: DefendExit(); break;
-                case PlayerState.TakeDamage: TakeDamageExit(); break;
-                case PlayerState.Dead: DeadExit(); break;
-            }
-            playerState = newState;
-            switch (playerState)
-            {
-                case PlayerState.Idle: IdleEnter(); break;
-                case PlayerState.Run: RunEnter(); break;
-                case PlayerState.Jump: JumpEnter(); break;
-                case PlayerState.Dash: DashEnter(); break;
-                case PlayerState.Attack: AttackEnter(); break;
-                case PlayerState.Defend: DefendEnter(); break;
-                case PlayerState.TakeDamage: TakeDamageEnter(); break;
-                case PlayerState.Dead: DeadEnter(); break;
-            }
-        }
+            if (StateMachine == null) return;
+            if (StateMachine.CurrentState == DeadState && newState != PlayerState.Dead) return;
 
-
-
-        public void FixMove()
-        {
-            if (Isdead)                        // 死亡后不接受移动输入
+            IState target;
+            switch (newState)
             {
-                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-                return;
+                case PlayerState.Idle: target = IdleState; break;
+                case PlayerState.Run: target = RunState; break;
+                case PlayerState.Jump: target = JumpState; break;
+                case PlayerState.Dash: target = DashState; break;
+                case PlayerState.Attack: target = AttackState; break;
+                case PlayerState.Defend: target = DefendState; break;
+                case PlayerState.TakeDamage: target = TakeDamageState; break;
+                case PlayerState.Dead: target = DeadState; break;
+                default: return;
             }
 
-            if (playerState == PlayerState.Dash)
-            {
-
-                rb.linearVelocity = new Vector2(dashDir * dashlength, rb.linearVelocity.y);
-                return;
-            }
-            rb.linearVelocity = new Vector2(XInput * movespeed, rb.linearVelocity.y);
+            if (target == null) return;
+            StateMachine.ChangeState(target);
         }
 
         public void CheckGround()
@@ -593,7 +295,27 @@ namespace Demo
         }
 
 
-        bool DetectAttack()
+        internal void SetAirborneFlag(bool value)
+        {
+            airborneFlagSent = value;
+        }
+
+        internal void ResetAirborneFlag()
+        {
+            airborneFlagSent = false;
+        }
+
+        internal void ScheduleAttackBox(float delay = 0.2f)
+        {
+            Invoke(nameof(AttackBox), delay);
+        }
+
+        internal void CancelAttackBox()
+        {
+            CancelInvoke(nameof(AttackBox));
+        }
+
+        internal bool DetectAttack()
         {
             if (Animator == null) return false;
             var st = Animator.GetCurrentAnimatorStateInfo(0);
@@ -626,7 +348,7 @@ namespace Demo
             if (bx != null)
             {
                 bx.damage = attackDamage;
-                bx.attacker = gameObject;   
+                bx.attacker = gameObject;
                 bx.hitSound = hitSound;
                 if (attackBoxLifetime > 0f) bx.destroyTime = attackBoxLifetime;   // 0 = 沿用盒子 prefab 的时长
             }
@@ -636,12 +358,12 @@ namespace Demo
         public void TakeDamage(float damage, GameObject attacker = null)
         {
             if (Isdead) return;
-            if (playerState == PlayerState.Defend)
+            if (StateMachine != null && StateMachine.CurrentState == DefendState)
             {
                 CounterAttack(attacker);         // 格挡成功：不掉血，反打攻击者一刀
                 return;
             }
-            if (playerState == PlayerState.Dash) return;
+            if (StateMachine != null && StateMachine.CurrentState == DashState) return;
             HPnow -= damage;
             Slider.value = HPnow / HPmax;
             if (HPnow <= 0)
@@ -650,7 +372,7 @@ namespace Demo
             }
             else
             {
-                ChangeState(PlayerState.TakeDamage);   
+                ChangeState(PlayerState.TakeDamage);
             }
         }
         public void setcandefend()
@@ -658,11 +380,17 @@ namespace Demo
             candefend = true;
         }
 
+        internal void ScheduleResetDefendCooldown()
+        {
+            CancelInvoke(nameof(setcandefend));
+            Invoke(nameof(setcandefend), defendcooldowntime);
+        }
+
         void CounterAttack(GameObject attacker)
         {
             if (attacker == null) return;
-            if (Time.time < counterCdEnd) return;            
-            var monster = attacker.GetComponent<EnemyController>();  
+            if (Time.time < counterCdEnd) return;
+            var monster = attacker.GetComponent<EnemyController>();
             if (monster == null) return;
             counterCdEnd = Time.time + countercooldowntime;
 
@@ -670,7 +398,7 @@ namespace Demo
             bool attackerOnRight = attacker.transform.position.x >= transform.position.x;
             Isleft = !attackerOnRight;
             spriteRenderer.flipX = attackerOnRight;
-            counterSwing = true;                   
+            counterSwing = true;
             if (SoundManager.instance != null) SoundManager.instance.PlaySFX(hitSound, 1f, 0.96f, 1.05f);
             ChangeState(PlayerState.Attack);
 
@@ -679,7 +407,7 @@ namespace Demo
         public void AddHP(float hp)
         {
             HPnow = Mathf.Min(HPnow + hp, HPmax);
-            if (Slider != null) Slider.value = HPnow / HPmax;   
+            if (Slider != null) Slider.value = HPnow / HPmax;
         }
         public void Equip(string equipname)
         {
@@ -700,13 +428,13 @@ namespace Demo
         {
             if (!Isequip) return;
 
-            attackDamage -= EquipBonus(currentequip);          
+            attackDamage -= EquipBonus(currentequip);
             if (attackDamage < 0f) attackDamage = 0f;
             Isequip = false;
             currentequip = null;
         }
 
-       
+
         public float BaseAttack
         {
             get { return attackDamage - (Isequip ? EquipBonus(currentequip) : 0f); }
