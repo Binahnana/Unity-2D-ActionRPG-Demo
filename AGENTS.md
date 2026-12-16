@@ -17,13 +17,14 @@ Unity **6000.3.21f1** + URP 2D 横版动作 RPG Demo。详细玩法与系统说�
 - 程序集单向依赖：`Demo.Runtime` → `Demo.Core`，**禁止** `Demo.Core` 引用业务层脚本。
 - Build Settings 场景路径固定为 `Assets/_Project/Scenes/0.unity`（索引 0）与 `Assets/_Project/Scenes/SampleScene.unity`（索引 1）。
 
-## 怪物状态机与教学 TODO 约定
+## 核心战斗、对象池与场景约定
 
-- 小怪状态机在 `Assets/_Project/Scripts/Runtime/Enemy/States/`（`EnemyStateBase` + 6 个基础状态），`EnemyController` 实现 `Demo.Core.IDamageable`，不再包含 Boss 的 Skill 扩展钩子。
-- **Boss 已完全独立**：`Assets/_Project/Scripts/Runtime/Boss/` 内为 `BossController`（直接继承 `MonoBehaviour, IDamageable`，不继承 `EnemyController`）、独立 `StateMachine`、`BossStateBase` + 6 个专属状态与 `BossTriggerZone`；Boss 大血条在 `Runtime/UI/UIBossHealthBar.cs` 通过 `BossBattleStartedEvent` / `BossHpChangedEvent` / `BossDefeatedEvent` / `PlayerDeadEvent` 驱动。
-- 旧版 `Enemy/Boss.cs` 与 `Enemy/States/BossSkillState.cs` 在场景组件迁移完成前**保留不删**（旧状态类因同名冲突改名为 `LegacyBossSkillState`，文件保留），避免场景出现 Missing Script / 丢引用。
-- 怪物与 Boss 数值配置统一来自 `Assets/_Project/Configs/Enemies.json` + `EnemyConfig` / `EnemyConfigRepository`（按 `enemyId` 查询），由 `GameManager.EnemyConfigs` 提供；`BossController.ApplyConfig()` 已完整实现，可作为标准范例。
-- **刻意保留给用户手敲的练习 TODO（不要代为补全）**：`EnemyController.ApplyConfig()` 与旧 `Boss.ApplyConfig()`（练习1：把 `EnemyConfig` 数值写入组件字段）；`EnemyController.TakeDamage()` 末尾 TODO 注释处及 `PlayerController.TakeDamage()/CounterAttack()`（练习2：`SpriteHitFlash` 受击闪白与 `HitFeedbackEvent` 命中反馈）。
+- 小怪状态机在 `Assets/_Project/Scripts/Runtime/Enemy/States/`（`EnemyStateBase` + 6 个基础状态），`EnemyController` 为 `abstract` 基类并实现 `Demo.Core.IDamageable`，子类为 `Monster1`~`Monster4`。
+- **Boss 已完全独立**：`Assets/_Project/Scripts/Runtime/Boss/` 内为 `BossController`（直接实现 `IDamageable`）、独立 `StateMachine`、`BossStateBase` + 6 个专属状态与 `BossTriggerZone`（旧 `Enemy/Boss.cs` 已移除）；顶部血条 `Runtime/UI/UIBossHealthBar.cs` 通过 `EventCenter` 事件驱动。
+- 怪物与 Boss 数值统一来自 `Assets/_Project/Configs/Enemies.json` + `EnemyConfigRepository`（在 `EnemyController.ApplyConfig()` 与 `BossController.ApplyConfig()` 中按 `enemyId` 应用）。
+- **打击感组件**：相机震屏与顿帧由 `/CinemachineCamera` 上的 `CombatFeelController` 监听 `HitFeedbackEvent` 执行，震屏必须走 `CinemachineCameraOffset`（`Stage.Finalize`），不可改 `PositionComposer.TargetOffset`（会被阻尼平滑吞掉）；角色受击闪白统一挂载 `SpriteHitFlash`（共享静态材质）。
+- **通用对象池与 Zero-GC**：高频生成物（`PlayerAttackbox`、`EnemyAttackbox`、`BossSkillEffect`、`MYtext` 伤害飘字、`EnemyDrop` 掉落物）均已实现 `Demo.Core.IPoolable` 并通过 `Demo.Core.GameObjectPool.Get/Release` 复用；场景 `/MapDamage/` 下的常驻陷阱判定盒 `Isdestroy = false` 不进池。Unity 6 物理检测统一使用 `Physics2D.OverlapBox(center, size, angle, ContactFilter2D, Collider2D[])`（`OverlapBoxNonAlloc` 已标记 `[Obsolete]`）。
+- **关卡 Tilemap 规范**：`SampleScene.unity` 地形统一按「底层 `pfc_cave_tile_26` 泥土填至 `y = -30` + 顶面 `pfc_ice_32x16_01` 石块 + 立面 `pfc_ice_tile_05` 转角与 `pfc_ice_15x32_01/02` 左右石壁」铺设；禁止将 `3×3` 尺寸的 `pfc_cave_48x48_01` 按 `1×1` 格逐格平铺。
 
 ## Unity 资产操作避坑
 
