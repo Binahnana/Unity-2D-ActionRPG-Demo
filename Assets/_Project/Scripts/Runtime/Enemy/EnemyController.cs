@@ -49,6 +49,8 @@ namespace Demo
 
         private float knockbackUntil;
 
+        protected bool IsInKnockback => Time.time < knockbackUntil;
+
         protected virtual bool CanBeKnockedBack => true;
 
         public GameObject EnemyAttackBox;
@@ -159,7 +161,7 @@ namespace Demo
         {
             StateMachine?.Update();
         }
-        public void FixedUpdate()
+        protected virtual void FixedUpdate()
         {
             if (Time.time < knockbackUntil) return;
             if (canMove)
@@ -169,6 +171,20 @@ namespace Demo
                 rb.linearVelocityX = 0;
             }
 
+        }
+
+        public virtual bool HasReachedPatrolPoint()
+        {
+            if (isright)
+                return right != null && transform.position.x >= right.position.x;
+            else
+                return left != null && transform.position.x <= left.position.x;
+        }
+
+        public virtual bool IsInAttackRange(Transform target)
+        {
+            if (target == null) return false;
+            return Mathf.Abs(target.position.x - transform.position.x) <= Attacklength;
         }
 
         public virtual void ChangeState(EnemyState newState, bool force = false)

@@ -37,7 +37,7 @@ namespace Demo
 
             Enemy.SetDir(target.position.x >= Enemy.transform.position.x);
 
-            if (Mathf.Abs(target.position.x - Enemy.transform.position.x) <= Enemy.Attacklength)
+            if (Enemy.IsInAttackRange(target))
             {
                 Enemy.ChangeState(EnemyState.Attack);
                 return;

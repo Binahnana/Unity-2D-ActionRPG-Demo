@@ -20,11 +20,7 @@ namespace Demo
 
         public override void OnUpdate()
         {
-            if (Enemy.transform.position.x > Enemy.right.position.x && Enemy.IsRight)
-            {
-                Enemy.ChangeState(EnemyState.Idle);
-            }
-            else if (Enemy.transform.position.x < Enemy.left.position.x && !Enemy.IsRight)
+            if (Enemy.HasReachedPatrolPoint())
             {
                 Enemy.ChangeState(EnemyState.Idle);
             }

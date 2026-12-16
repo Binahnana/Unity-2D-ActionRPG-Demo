@@ -24,6 +24,7 @@ Unity **6000.3.21f1** + URP 2D 横版动作 RPG Demo。详细玩法与系统说�
 - 怪物与 Boss 数值统一来自 `Assets/_Project/Configs/Enemies.json` + `EnemyConfigRepository`（在 `EnemyController.ApplyConfig()` 与 `BossController.ApplyConfig()` 中按 `enemyId` 应用）。
 - **打击感组件**：相机震屏与顿帧由 `/CinemachineCamera` 上的 `CombatFeelController` 监听 `HitFeedbackEvent` 执行，震屏必须走 `CinemachineCameraOffset`（`Stage.Finalize`），不可改 `PositionComposer.TargetOffset`（会被阻尼平滑吞掉）；角色受击闪白统一挂载 `SpriteHitFlash`（共享静态材质）。
 - **通用对象池与 Zero-GC**：高频生成物（`PlayerAttackbox`、`EnemyAttackbox`、`BossSkillEffect`、`MYtext` 伤害飘字、`EnemyDrop` 掉落物）均已实现 `Demo.Core.IPoolable` 并通过 `Demo.Core.GameObjectPool.Get/Release` 复用；场景 `/MapDamage/` 下的常驻陷阱判定盒 `Isdestroy = false` 不进池。Unity 6 物理检测统一使用 `Physics2D.OverlapBox(center, size, angle, ContactFilter2D, Collider2D[])`（`OverlapBoxNonAlloc` 已标记 `[Obsolete]`）。
+- **UI 分层栈式管理与红点系统**：`/Canvas` 挂载 `UIManager`，统一管理 `UILayer.Popup`（`Setting`、`Backpack`、`Mission` 入栈置顶 + `Esc` 后进先出关闭 / 空栈呼出 `Setting`）与 `UILayer.System`（`DeathPanel`、`VictoryPanel` 自动收起所有普通弹窗并置顶）；`UIBackpack` 通过 `_slotCache` 字典缓存复用背包格子（`0 Destroy`）。树形红点逻辑在 `Demo.Core.RedDotSystem`（路径 `"Main/Backpack"`、`"Main/Mission"`），HUD 按钮通过 `UIRedDotBinder` 绑定显示。
 - **关卡 Tilemap 规范**：`SampleScene.unity` 地形统一按「底层 `pfc_cave_tile_26` 泥土填至 `y = -30` + 顶面 `pfc_ice_32x16_01` 石块 + 立面 `pfc_ice_tile_05` 转角与 `pfc_ice_15x32_01/02` 左右石壁」铺设；禁止将 `3×3` 尺寸的 `pfc_cave_48x48_01` 按 `1×1` 格逐格平铺。
 
 ## Unity 资产操作避坑
