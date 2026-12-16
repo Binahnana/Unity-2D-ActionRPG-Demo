@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Demo
 {
-    public class PlayerAttackbox : MonoBehaviour
+    public class PlayerAttackbox : MonoBehaviour, IPoolable
     {
         public float destroyTime = 0.5f;
         // 这里的 damage 只是默认值：玩家出招时会被 player.attackDamage 覆盖（要统一调伤害，去 Player 组件上改）
@@ -14,21 +14,42 @@ namespace Demo
         public GameObject attacker;
         public AudioClip hitSound;
         private bool hitSoundPlayed;
+        private Collider2D col;
+        private float _elalsed;
 
         // 同一次挥刀的判定盒对同一个目标只结算一次伤害
         private readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
-
-        void Start()
+        private void Awake()
         {
-
-            GetComponent<Collider2D>().enabled = true;
-            if(Isdestroy)
-            {
-                Destroy(gameObject, destroyTime);
-            }
-
+            col = GetComponent<Collider2D>();
         }
+        private void Update()
+        {
+            if (!Isdestroy) return;
+            _elalsed += Time.deltaTime;
+            if (_elalsed >= destroyTime) GameObjectPool.Release(gameObject);        }
 
+        public void OnSpawnFromPool()
+        {
+            if (col == null)
+            {
+                col = GetComponent<Collider2D>();
+            }
+            if (col != null)
+            {
+                col.enabled = true;
+                _elalsed = 0f;
+                hitSoundPlayed = false;
+                hitTargets.Clear();
+            }
+        }
+        public void OnReturnToPool()
+        {
+            _elalsed = 0f;
+            hitSoundPlayed = false;
+            hitTargets.Clear();
+            attacker = null;
+        }
 
         public void OnTriggerEnter2D(Collider2D collision)
         {

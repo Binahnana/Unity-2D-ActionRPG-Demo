@@ -1,10 +1,11 @@
+using Demo.Core;
 using UnityEngine;
 
 namespace Demo
 {
     // Boss 技能的特效：由 Boss.SpawnSkillEffect 生成在玩家位置。
     // 先播 warnTime 秒的"预警"（碰撞体不启用），给玩家跑出范围的机会，然后才结算伤害。
-    public class BossSkillEffect : MonoBehaviour
+    public class BossSkillEffect : MonoBehaviour, IPoolable
     {
         [Tooltip("技能伤害，由 Boss.skillDamage 在生成时写入")]
         public float damage = 35f;
@@ -18,20 +19,47 @@ namespace Demo
         public float lifeTime = 2f;
 
         private Collider2D col;
+        private Animator anim;
         private bool hitOnce;
+        private bool _activated;
+        private float _elapsed;
 
-        void Start()
+        void Awake()
         {
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(skillSound);
             col = GetComponent<Collider2D>();
-            if (col != null) col.enabled = false;          // 出生不判定，等预警结束
-            if (warnTime > 0f) Invoke(nameof(Activate), warnTime);
-            else Activate();
-            Destroy(gameObject, lifeTime);
+            anim = GetComponent<Animator>();
+        }
+
+        public void OnSpawnFromPool()
+        {
+            hitOnce = false;
+            _elapsed = 0f;
+            _activated = false;
+            if (col != null) col.enabled = false;
+            if (anim != null) anim.Play(0, -1, 0f);
+            if (SoundManager.instance != null && skillSound != null) SoundManager.instance.PlaySFX(skillSound);
+            if (warnTime <= 0f) Activate();
+        }
+
+        public void OnReturnToPool()
+        {
+            _elapsed = 0f;
+            _activated = false;
+            hitOnce = false;
+            attacker = null;
+            if (col != null) col.enabled = false;
+        }
+
+        void Update()
+        {
+            _elapsed += Time.deltaTime;
+            if (!_activated && _elapsed >= warnTime) Activate();
+            if (_elapsed >= lifeTime) GameObjectPool.Release(gameObject);
         }
 
         void Activate()
         {
+            _activated = true;
             if (col != null) col.enabled = true;           // 玩家还在这个范围内才会触发 OnTriggerEnter2D
         }
 

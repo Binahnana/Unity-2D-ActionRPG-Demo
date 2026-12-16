@@ -318,7 +318,7 @@ namespace Demo
             Transform point = isright ? attackPoint : attackPoint1;
             if (point == null) return;
 
-            GameObject go = Instantiate(EnemyAttackBox, point.position, point.rotation);
+            GameObject go = GameObjectPool.Get(EnemyAttackBox, point.position, point.rotation);
             go.transform.localScale = Vector3.one;
             var bx = go.GetComponent<EnemyAttackbox>();
             if (bx != null) bx.attacker = gameObject;
@@ -361,7 +361,7 @@ namespace Demo
             }
 
             Vector3 pos = skillAimPos + Vector3.up * skillEffectHeight;
-            GameObject go = Instantiate(SkillEffect, pos, Quaternion.identity);
+            GameObject go = GameObjectPool.Get(SkillEffect, pos, Quaternion.identity);
             go.transform.localScale = Vector3.one;
 
             var eff = go.GetComponent<BossSkillEffect>();
@@ -376,7 +376,7 @@ namespace Demo
         {
             if (textPrefab == null || text == null) return;
 
-            GameObject go = Instantiate(textPrefab, text.position, Quaternion.identity, text.parent);
+            GameObject go = GameObjectPool.Get(textPrefab, text.position, Quaternion.identity, text.parent);
             go.transform.localScale = text.localScale;
 
             string txt = "-" + damage.ToString();

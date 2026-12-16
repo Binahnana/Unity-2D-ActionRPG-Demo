@@ -209,7 +209,7 @@ namespace Demo
             Transform point = isright ? attackPoint : attackPoint1;
             // 出生点只提供“位置 + 朝向”。克隆体是根物体，localScale 就等于世界尺寸，
             // 再抄一遍 marker 的 localScale(0.23,0.35) 会把盒子缩成 0.23×0.35，画面武器却能挥到 2.71 → 大小对不上。
-            GameObject go = Instantiate(EnemyAttackBox, point.position, point.rotation);
+            GameObject go = GameObjectPool.Get(EnemyAttackBox, point.position, point.rotation);
             go.transform.localScale = Vector3.one;
             var bx = go.GetComponent<EnemyAttackbox>();
             if (bx != null) bx.attacker = gameObject;      // 登记凶手：玩家格挡时反击用
@@ -314,7 +314,7 @@ namespace Demo
             if (textPrefab == null || text == null) return;
 
 
-            GameObject go = Instantiate(textPrefab, text.position, Quaternion.identity, text.parent);
+            GameObject go = GameObjectPool.Get(textPrefab, text.position, Quaternion.identity, text.parent);
             go.transform.localScale = text.localScale;
 
             string txt = "-" + damage.ToString();
@@ -331,13 +331,13 @@ namespace Demo
         public void DeadDrop()
         {
             if (Drop1 != null && Random.Range(0, 100) > 20)
-                Instantiate(Drop1, transform.position, transform.rotation);
+                GameObjectPool.Get(Drop1, transform.position, transform.rotation);
 
             if (Drop2 != null && Random.Range(0, 100) >= 50)
-                Instantiate(Drop2, transform.position, transform.rotation);
+                GameObjectPool.Get(Drop2, transform.position, transform.rotation);
 
             if (Drop3 != null && Random.Range(0, 100) >= 90)
-                Instantiate(Drop3, transform.position, transform.rotation);
+                GameObjectPool.Get(Drop3, transform.position, transform.rotation);
         }
 
     }

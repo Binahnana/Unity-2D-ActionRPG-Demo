@@ -42,7 +42,7 @@ namespace Demo
             if (items != null)
             {
                 for (int i = 0; i < items.Length; i++)
-                    if (items[i] != null) Instantiate(items[i], transform.position, Quaternion.identity);
+                    if (items[i] != null) GameObjectPool.Get(items[i], transform.position, Quaternion.identity);
             }
 
             if (SpriteRenderer != null && open != null) SpriteRenderer.sprite = open;

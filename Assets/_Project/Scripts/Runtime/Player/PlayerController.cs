@@ -25,6 +25,7 @@ namespace Demo
         public float movespeed;
         public Slider Slider;
         public Rigidbody2D rb;
+        private readonly Collider2D[] groundHits = new Collider2D[8];
         internal float XInput;
         public Animator Animator;
         public bool Isleft = true;
@@ -175,8 +176,9 @@ namespace Demo
                 case "firesword": GameManager.Instance.AddItem("firesword"); break;
             }
 
-            go.SetActive(false);
-            Destroy(go);
+            int id = go.GetInstanceID();
+            GameObjectPool.Release(go);
+            pickedUp.Remove(id);
         }
 
         void FixedUpdate()
@@ -273,14 +275,20 @@ namespace Demo
             Vector2 center = new Vector2(b.center.x, b.min.y - groundCheckDepth * 0.35f);
             Vector2 size = new Vector2(b.size.x * 0.85f, groundCheckDepth);
             int mask = GroundLayer.value == 0 ? ~0 : GroundLayer.value;
-
-            var hits = Physics2D.OverlapBoxAll(center, size, 0f, mask);
+            ContactFilter2D filter = new ContactFilter2D();
+            filter.SetLayerMask(mask);
+            filter.useTriggers = false;
+            int hitCount = Physics2D.OverlapBox(center, size, 0f, filter, groundHits);
             groundedNow = false;
-            foreach (var h in hits)
-                if (h != selfCollider && !h.isTrigger) { groundedNow = true; break; }
-
+            for (int i = 0; i < hitCount; i++)
+            {
+                if (groundHits[i] != selfCollider)
+                {
+                    groundedNow = true;
+                    break;
+                }
+            }
             if (rb != null && rb.linearVelocity.y > 0.5f) groundedNow = false;
-
             IsGrounded = groundedNow;
             if (!wasGrounded && groundedNow && Time.time >= nextLandSoundTime)
             {
@@ -340,10 +348,10 @@ namespace Demo
             Transform point = Isleft ? attackPoint : attackPoint1;
             if (pointGo == null)
             {
-                Debug.LogError("player." + (Isleft ? "attackbox" : "attackbox1") + " 没有赋值，这个方向的攻击不会生成判定盒！");
+              
                 return;
             }
-            GameObject go = Instantiate(pointGo, point.position, point.rotation);
+            GameObject go = GameObjectPool.Get(pointGo, point.position, point.rotation);
             go.transform.localScale = Vector3.one;   // 盒子大小由 prefab 自己决定（这里是世界尺寸 1.8×1.8），不再抄 marker 的 localScale
 
             // 伤害/存活时间以玩家身上的值为准（放在 SetActive 之前，确保赶在盒子 Start() 之前写入）

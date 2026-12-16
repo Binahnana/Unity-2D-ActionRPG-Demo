@@ -8,34 +8,41 @@ namespace Demo
     /// <summary>
     /// 战斗打击感总控（顿帧 Hitstop + Cinemachine 相机震屏）。
     /// 挂在场景中常驻激活的 CinemachineCamera 物体上，通过 EventCenter 监听 HitFeedbackEvent。
+    /// 震屏使用 CinemachineCameraOffset 在 Finalize 阶段直接叠加到输出画面，避免被 PositionComposer 的阻尼与死区吞掉。
     /// </summary>
     public class CombatFeelController : MonoBehaviour
     {
-        [Header("相机组件（留空会自动获取当前物体上的 CinemachinePositionComposer）")]
-        [SerializeField] private CinemachinePositionComposer positionComposer;
+        [Header("相机偏移组件（留空会自动获取或挂载 CinemachineCameraOffset）")]
+        [SerializeField] private CinemachineCameraOffset cameraOffset;
+
+        [Header("震屏设置")]
+        [Tooltip("震屏幅度全局倍率（2D 正交相机视口较大时用于放大事件里的原始幅度）")]
+        [SerializeField] private float shakeMultiplier = 2.2f;
 
         [Header("顿帧设置")]
         [Tooltip("顿帧时的时间流速：0 = 完全冻结，0.05 = 极慢动作")]
         [Range(0f, 0.2f)]
         [SerializeField] private float hitstopTimeScale = 0.04f;
 
-        private Vector3 _baseTargetOffset;
-        private bool _hasBaseOffset;
         private Coroutine _hitstopRoutine;
         private Coroutine _shakeRoutine;
 
         private void Awake()
         {
-            if (positionComposer == null)
+            if (cameraOffset == null)
             {
-                positionComposer = GetComponent<CinemachinePositionComposer>();
+                cameraOffset = GetComponent<CinemachineCameraOffset>();
             }
 
-            if (positionComposer != null)
+            if (cameraOffset == null)
             {
-                _baseTargetOffset = positionComposer.TargetOffset;
-                _hasBaseOffset = true;
+                cameraOffset = gameObject.AddComponent<CinemachineCameraOffset>();
             }
+
+            // Finalize 阶段位于 PositionComposer 的阻尼与死区计算之后，偏移会直接叠加到最终输出
+            cameraOffset.ApplyAfter = CinemachineCore.Stage.Finalize;
+            cameraOffset.PreserveComposition = false;
+            cameraOffset.Offset = Vector3.zero;
         }
 
         private void OnEnable()
@@ -59,7 +66,7 @@ namespace Demo
             }
 
             // 2. 触发相机震屏（Camera Shake）
-            if (evt.ShakeIntensity > 0f && evt.ShakeDuration > 0f && positionComposer != null)
+            if (evt.ShakeIntensity > 0f && evt.ShakeDuration > 0f && cameraOffset != null)
             {
                 if (_shakeRoutine != null) StopCoroutine(_shakeRoutine);
                 _shakeRoutine = StartCoroutine(ShakeCoroutine(evt.ShakeIntensity, evt.ShakeDuration));
@@ -80,24 +87,24 @@ namespace Demo
 
         private IEnumerator ShakeCoroutine(float intensity, float duration)
         {
-            if (!_hasBaseOffset)
-            {
-                _baseTargetOffset = positionComposer.TargetOffset;
-                _hasBaseOffset = true;
-            }
-
+            float scaledIntensity = intensity * shakeMultiplier;
             float elapsed = 0f;
+
             while (elapsed < duration)
             {
+                float damp = 1f - Mathf.Clamp01(elapsed / duration); // 随时间线性衰减，首帧即给足峰值冲击
+
+                // 随机角度 + 最小保底半径，避免短脉冲偶发随机到接近 (0,0) 而看不出抖动
+                float angle = Random.Range(0f, Mathf.PI * 2f);
+                float mag = scaledIntensity * damp * Random.Range(0.65f, 1f);
+                cameraOffset.Offset = new Vector3(Mathf.Cos(angle) * mag, Mathf.Sin(angle) * mag, 0f);
+
                 // 用 unscaledDeltaTime，保证顿帧期间画面也能干脆利落地抖动
-                elapsed += Time.unscaledDeltaTime;
-                float damp = 1f - Mathf.Clamp01(elapsed / duration); // 随时间线性衰减，手感更自然
-                Vector2 rand = Random.insideUnitCircle * (intensity * damp);
-                positionComposer.TargetOffset = _baseTargetOffset + new Vector3(rand.x, rand.y, 0f);
                 yield return null;
+                elapsed += Time.unscaledDeltaTime;
             }
 
-            positionComposer.TargetOffset = _baseTargetOffset;
+            cameraOffset.Offset = Vector3.zero;
             _shakeRoutine = null;
         }
 
@@ -119,9 +126,9 @@ namespace Demo
                 _shakeRoutine = null;
             }
 
-            if (_hasBaseOffset && positionComposer != null)
+            if (cameraOffset != null)
             {
-                positionComposer.TargetOffset = _baseTargetOffset;
+                cameraOffset.Offset = Vector3.zero;
             }
         }
     }
