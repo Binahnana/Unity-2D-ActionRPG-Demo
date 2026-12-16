@@ -23,7 +23,10 @@ namespace Demo
 
         public void Show()
         {
-            if (panel != null) panel.SetActive(true);
+            if (UIManager.Instance != null)
+                UIManager.Instance.OpenSystemPanel("Victory");
+            else if (panel != null)
+                panel.SetActive(true);
         }
 
         public void Restart()
@@ -40,6 +43,7 @@ namespace Demo
             }
 
             Time.timeScale = 1f;
+            RedDotSystem.ResetAllCounts();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 

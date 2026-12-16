@@ -41,8 +41,9 @@ namespace Demo
         {
             if (string.IsNullOrEmpty(itemId)) return;
 
+            int oldCount = GetCount(itemId);
             int clamped = SetCountInternal(itemId, count);
-            EventCenter.Publish(new InventoryChangedEvent(itemId, clamped));
+            EventCenter.Publish(new InventoryChangedEvent(itemId, clamped, clamped - oldCount));
         }
 
         /// <summary>

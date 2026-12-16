@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using Demo.Core;
@@ -6,6 +7,8 @@ namespace Demo
 {
     public class UIBackpack: MonoBehaviour
     {
+        public const string RedDotPath = "Main/Backpack";
+
         public GameObject backpackUI;
         public TextMeshProUGUI[] playertext;
         public GameObject Handle;         // 小型治疗药剂
@@ -16,6 +19,35 @@ namespace Demo
         public Transform BackpackParent;
         public UIItemsShowMessage itemMessage;   
         public UIUseItem useitemMenu;
+
+        private bool _readyForRedDot;
+        private bool _cleanedInitialChildren;
+        private UIPanel _backpackPanel;
+        private readonly Dictionary<string, UIBagItem> _slotCache = new Dictionary<string, UIBagItem>();
+        private readonly HashSet<string> _activeSlotIds = new HashSet<string>();
+
+        private void Start()
+        {
+            _readyForRedDot = true;
+
+            if (backpackUI != null)
+            {
+                _backpackPanel = backpackUI.GetComponent<UIPanel>();
+                if (_backpackPanel != null)
+                {
+                    _backpackPanel.OnClosed += HideSubMenus;
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_backpackPanel != null)
+            {
+                _backpackPanel.OnClosed -= HideSubMenus;
+            }
+        }
+
         private void OnEnable()
         {
             EventCenter.Subscribe<InventoryChangedEvent>(OnInventoryChanged);
@@ -25,6 +57,13 @@ namespace Demo
         {
             EventCenter.Unsubscribe<InventoryChangedEvent>(OnInventoryChanged);
         }
+
+        private void HideSubMenus()
+        {
+            if (itemMessage != null) itemMessage.HideMessage();
+            if (useitemMenu != null) useitemMenu.gameObject.SetActive(false);
+        }
+
         private void OnInventoryChanged(InventoryChangedEvent evt)
         {
             // 只有背包面板当前打开着时才刷新，关着时不白费性能
@@ -32,10 +71,23 @@ namespace Demo
             {
                 Refresh();
             }
+            else if (_readyForRedDot && evt.Delta > 0)
+            {
+                // TODO【第6课练习2A - 背包红点点亮】：背包关闭期间获得新物品（evt.Delta > 0），在这里调用 RedDotSystem.AddCount(RedDotPath, evt.Delta) 点亮背包红点！
+                RedDotSystem.AddCount(RedDotPath, evt.Delta);
+            }
         }
+
         public void backpackopen()
         {
-            backpackUI.SetActive(true);
+            if (UIManager.Instance != null)
+                UIManager.Instance.OpenPopup("Backpack");
+            else if (backpackUI != null)
+                backpackUI.SetActive(true);
+
+            // TODO【第6课练习2B - 打开背包消红点】：打开背包后，在这里调用 RedDotSystem.Clear(RedDotPath) 清空背包红点！（可参考 Mission.Open()）
+            RedDotSystem.Clear(RedDotPath);
+
             Refresh();
         }
 
@@ -51,7 +103,9 @@ namespace Demo
         {
             if (playertext == null) return;              
 
-            PlayerController p = FindFirstObjectByType<PlayerController>();
+            PlayerController p = GameManager.Instance != null && GameManager.Instance.player != null
+                ? GameManager.Instance.player
+                : FindFirstObjectByType<PlayerController>();
             int hp  = p != null ? Mathf.RoundToInt(p.HPnow) : 0;
             int atk = p != null ? Mathf.RoundToInt(p.attackDamage) : 0;
 
@@ -69,12 +123,20 @@ namespace Demo
 
         public void additems()
         {
-            for (int i = BackpackParent.childCount - 1; i >= 0; i--)
+            if (BackpackParent == null) return;
+
+            if (!_cleanedInitialChildren)
             {
-                Transform child = BackpackParent.GetChild(i);
-                child.SetParent(null);
-                Destroy(child.gameObject);
+                _cleanedInitialChildren = true;
+                for (int i = BackpackParent.childCount - 1; i >= 0; i--)
+                {
+                    Transform child = BackpackParent.GetChild(i);
+                    child.SetParent(null);
+                    Destroy(child.gameObject);
+                }
             }
+
+            _activeSlotIds.Clear();
 
             AddOne(Handle,    "handle",    GameManager.Instance.GetItemNum("handle"));
             AddOne(HandlePro, "handlepro", GameManager.Instance.GetItemNum("handlepro"));
@@ -85,29 +147,52 @@ namespace Demo
             {
                 foreach (GameObject w in Weapons)
                 {
-                  
                     UIBagItem src = w != null ? w.GetComponent<UIBagItem>() : null;
                     if (src != null) AddOne(w, src.itemId, GameManager.Instance.GetItemNum(src.itemId));
+                }
+            }
+
+            foreach (KeyValuePair<string, UIBagItem> kv in _slotCache)
+            {
+                if (kv.Value != null && !_activeSlotIds.Contains(kv.Key))
+                {
+                    kv.Value.gameObject.SetActive(false);
                 }
             }
         }
 
         void AddOne(GameObject prefab, string id, int num)
         {
-            if (prefab == null || num <= 0) return;
+            if (prefab == null || string.IsNullOrEmpty(id) || num <= 0) return;
 
-            GameObject go = Instantiate(prefab, BackpackParent);
-            UIBagItem bagItem = go.GetComponent<UIBagItem>();
-            bagItem.itemMessage = itemMessage;
-            bagItem.UIUseItem = useitemMenu;
-            bagItem.backpack = this;
-            bagItem.itemId = id;
-            ItemConfig config = GameManager.Instance?.ItemConfigs?.GetById(id);
-            if (config != null)
+            _activeSlotIds.Add(id);
+
+            if (!_slotCache.TryGetValue(id, out UIBagItem bagItem) || bagItem == null)
             {
-                bagItem.itemName = config.displayName;
-                bagItem.itemDescription = config.description;
+                GameObject go = Instantiate(prefab, BackpackParent);
+                bagItem = go.GetComponent<UIBagItem>();
+                if (bagItem == null)
+                {
+                    Destroy(go);
+                    return;
+                }
+
+                bagItem.itemMessage = itemMessage;
+                bagItem.UIUseItem = useitemMenu;
+                bagItem.backpack = this;
+                bagItem.itemId = id;
+                ItemConfig config = GameManager.Instance?.ItemConfigs?.GetById(id);
+                if (config != null)
+                {
+                    bagItem.itemName = config.displayName;
+                    bagItem.itemDescription = config.description;
+                }
+
+                _slotCache[id] = bagItem;
             }
+
+            if (!bagItem.gameObject.activeSelf) bagItem.gameObject.SetActive(true);
+            bagItem.transform.SetAsLastSibling();
             bagItem.itemcount(num);
         }
 

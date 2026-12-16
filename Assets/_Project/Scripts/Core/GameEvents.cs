@@ -84,11 +84,13 @@ namespace Demo.Core
     {
         public readonly string ItemId;
         public readonly int NewCount;
+        public readonly int Delta; // 本次数量变化值（> 0 表示新增入包，< 0 表示消耗/穿戴）
 
-        public InventoryChangedEvent(string itemId, int newCount)
+        public InventoryChangedEvent(string itemId, int newCount, int delta = 0)
         {
             ItemId = itemId;
             NewCount = newCount;
+            Delta = delta;
         }
     }
 

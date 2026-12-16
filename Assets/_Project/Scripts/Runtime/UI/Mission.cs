@@ -6,6 +6,8 @@ namespace Demo
 {
     public class Mission : MonoBehaviour
     {
+        public const string RedDotPath = "Main/Mission";
+
         public GameObject MissionCanvas;
         public GameObject Mission1;
         public Transform Canvas;      // Content：任务条目都摆在这底下
@@ -20,28 +22,43 @@ namespace Demo
         }
         private void OnMissionCompleted(MissionCompletedEvent evt)
         {
-            if(Canvas == null) return;
-            for (int i = 0; i < Canvas.childCount; i++)
+            if (Canvas != null)
             {
-                MissionStart ms = Canvas.GetChild(i).GetComponent<MissionStart>();
-                if (ms != null && ms.MissionName == evt.MissionName)
+                for (int i = 0; i < Canvas.childCount; i++)
                 {
-                    ms.SetFinished(true);
-                    break;
+                    MissionStart ms = Canvas.GetChild(i).GetComponent<MissionStart>();
+                    if (ms != null && ms.MissionName == evt.MissionName)
+                    {
+                        ms.SetFinished(true);
+                        break;
+                    }
                 }
-            } 
+            }
+
+            if (MissionCanvas == null || !MissionCanvas.activeInHierarchy)
+            {
+                RedDotSystem.AddCount(RedDotPath, 1);
+            }
         }
 
         public void Open()
         {
-            MissionCanvas.SetActive(true);
+            if (UIManager.Instance != null)
+                UIManager.Instance.OpenPopup("Mission");
+            else if (MissionCanvas != null)
+                MissionCanvas.SetActive(true);
+
+            RedDotSystem.Clear(RedDotPath);
             BindList();
             ShowFirst();
         }
 
         public void Exit()
         {
-            MissionCanvas.SetActive(false);   // 条目是场景里摆好的，只隐藏不销毁
+            if (UIManager.Instance != null)
+                UIManager.Instance.ClosePopup("Mission");
+            else if (MissionCanvas != null)
+                MissionCanvas.SetActive(false);   // 条目是场景里摆好的，只隐藏不销毁
         }
 
         // 点某条任务：详情切到它
