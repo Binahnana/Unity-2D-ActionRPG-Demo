@@ -1,23 +1,16 @@
 using UnityEngine;
-
 namespace Demo
 {
     public class CameraFollow : MonoBehaviour
     {
         public Transform background;
-        private Vector3 lastpos;
         public Vector3 offsetspeed;
-        void Start()
-        {
-            lastpos = background.position;
-        }
-
-        // Update is called once per frame
-        void Update()
+        private Vector3 lastpos;
+        private void Start() => lastpos = background.position;
+        private void Update()
         {
             Vector3 delta = transform.position - lastpos;
-            Vector3 offset = new Vector3(delta.x * offsetspeed.x, delta.y * offsetspeed.y, 0);
-            background.position += offset;
+            background.position += new Vector3(delta.x * offsetspeed.x, delta.y * offsetspeed.y, 0f);
             lastpos = transform.position;
         }
     }

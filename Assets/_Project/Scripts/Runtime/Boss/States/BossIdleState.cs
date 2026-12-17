@@ -1,16 +1,10 @@
 using Demo.Core;
-
 namespace Demo
 {
-    /// <summary>
-    /// Boss 待机守关状态：原地站立、不左右巡逻，等待玩家进入 BossTriggerZone 或攻击 Boss 唤醒。
-    /// </summary>
+    // 原地守关，等待玩家进入区域或被攻击唤醒
     public class BossIdleState : BossStateBase
     {
-        public BossIdleState(BossController boss, StateMachine machine) : base(boss, machine)
-        {
-        }
-
+        public BossIdleState(BossController boss, StateMachine machine) : base(boss, machine) { }
         public override void OnEnter()
         {
             Boss.currentState = BossState.Idle;

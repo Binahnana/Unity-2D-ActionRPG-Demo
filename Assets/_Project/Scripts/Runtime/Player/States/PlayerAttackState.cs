@@ -1,19 +1,12 @@
 using Demo.Core;
-
 using UnityEngine;
-
 namespace Demo
 {
-
     public class PlayerAttackState : PlayerStateBase
     {
         private bool _attackingNow;
         private float _enterTime;
-
-        public PlayerAttackState(PlayerController player, StateMachine machine) : base(player, machine)
-        {
-        }
-
+        public PlayerAttackState(PlayerController player, StateMachine machine) : base(player, machine) { }
         public override void OnEnter()
         {
             Player.StopRunLoopSFX();
@@ -31,26 +24,12 @@ namespace Demo
                 else SoundManager.instance.PlaySFX(0);
             }
         }
-
         public override void OnUpdate()
         {
-            if (Player.DetectAttack())
-            {
-                _attackingNow = true;
-                return;
-            }
-            if (_attackingNow)
-            {
+            if (Player.DetectAttack()) { _attackingNow = true; return; }
+            if (_attackingNow || Time.time - _enterTime > 0.5f)
                 Machine.ChangeState(Machine.PreviousState ?? Player.IdleState);
-                return;
-            }
-            if (Time.time - _enterTime > 0.5f)
-            {
-                Machine.ChangeState(Machine.PreviousState ?? Player.IdleState);
-                return;
-            }
         }
-
         public override void OnExit()
         {
             Player.CancelAttackBox();

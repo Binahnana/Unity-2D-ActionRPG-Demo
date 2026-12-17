@@ -1,12 +1,8 @@
 using System;
 using System.Collections.Generic;
-
 namespace Demo
 {
-    /// <summary>
-    /// 单个怪物的 JSON 配置数据结构。
-    /// 注意：Unity 的 JsonUtility 要求类必须贴 [Serializable]，且字段名必须与 Enemies.json 里的键名完全一致（区分大小写）。
-    /// </summary>
+    // 单个怪物配置，字段名与 Enemies.json 一致
     [Serializable]
     public class EnemyConfig
     {
@@ -27,11 +23,7 @@ namespace Demo
         public float skillInterval;
         public float skillRange;
     }
-
-    /// <summary>
-    /// JSON 最外层外壳类：对应 Enemies.json 的 { "enemies": [ ... ] }。
-    /// Unity 的 JsonUtility 不能直接解析裸数组，必须包这一层。
-    /// </summary>
+    // JsonUtility 不能直接解析裸数组，需要包一层外壳
     [Serializable]
     public class EnemyConfigTable
     {

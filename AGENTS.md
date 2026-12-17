@@ -16,6 +16,7 @@ Unity **6000.3.21f1** + URP 2D 横版动作 RPG Demo。详细玩法与系统说�
 
 - 程序集单向依赖：`Demo.Runtime` → `Demo.Core`，**禁止** `Demo.Core` 引用业务层脚本。
 - Build Settings 场景路径固定为 `Assets/_Project/Scenes/0.unity`（索引 0）与 `Assets/_Project/Scenes/SampleScene.unity`（索引 1）。
+- `_Project/Scripts/Runtime/` 已完成代码瘦身：移除教学 `TODO` 与长 XML 注释，只保留精炼单行原理注释；后续修改保持紧凑排版，避免恢复冗余注释与空行。
 
 ## 核心战斗、对象池与场景约定
 
@@ -33,3 +34,4 @@ Unity **6000.3.21f1** + URP 2D 横版动作 RPG Demo。详细玩法与系统说�
 - **移动/重命名必须连同 `.meta` 成对操作**，严禁丢弃或重建 `.meta`（会导致场景/预制体/Animator 的 GUID 断链）。
 - Windows NTFS 大小写不敏感，纯大小写重命名目录或文件时必须通过临时名两步 `git mv` 完成，确保 Git 索引与文件系统大小写一致。
 - 禁止在仓库根目录残留 `_scratch/`、`_trash_*/`、`_restore_backup_*/` 等临时目录（已在 `.gitignore` 中排除）。
+- 统计 `.cs` 行数时用 `[System.IO.File]::ReadAllLines` 或 `git show`；Windows PowerShell 5.1 的 `Get-Content` 默认按 ANSI 解码无 BOM UTF-8 中文，行数会失真。

@@ -1,33 +1,25 @@
 using UnityEngine;
-
 namespace Demo
 {
     public class BackgroundScroller : MonoBehaviour
     {
-        public GameObject camera;
+        public new GameObject camera;
         public float Mapwidth;
         public int MapNum;
         private float totalwidth;
-        void Start()
+        private void Start()
         {
             Mapwidth = GetComponent<SpriteRenderer>().bounds.size.x;
             totalwidth = Mapwidth * MapNum;
         }
-
-
-        void Update()
+        private void Update()
         {
-            Vector3 tempposition =transform.position;
-            if(camera.transform.position.x > transform.position.x +totalwidth/2)
-            {
-                tempposition.x +=totalwidth;
-                transform.position = tempposition;
-            } else if (camera.transform.position.x < transform.position.x - totalwidth / 2)
-                {
-                    tempposition.x -= totalwidth;
-                    transform.position = tempposition;
-                }
-
+            Vector3 pos = transform.position;
+            float camX = camera.transform.position.x;
+            if (camX > pos.x + totalwidth / 2f) pos.x += totalwidth;
+            else if (camX < pos.x - totalwidth / 2f) pos.x -= totalwidth;
+            else return;
+            transform.position = pos;
         }
     }
 }
