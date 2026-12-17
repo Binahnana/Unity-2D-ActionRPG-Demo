@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Demo.Core;
@@ -22,6 +23,7 @@ namespace Demo
         }
         private void OnMissionCompleted(MissionCompletedEvent evt)
         {
+            bool newlyCompleted = false;
             if (Canvas != null)
             {
                 for (int i = 0; i < Canvas.childCount; i++)
@@ -29,15 +31,45 @@ namespace Demo
                     MissionStart ms = Canvas.GetChild(i).GetComponent<MissionStart>();
                     if (ms != null && ms.MissionName == evt.MissionName)
                     {
-                        ms.SetFinished(true);
+                        if (!ms.finished)
+                        {
+                            ms.SetFinished(true);
+                            newlyCompleted = true;
+                        }
                         break;
                     }
                 }
             }
 
-            if (MissionCanvas == null || !MissionCanvas.activeInHierarchy)
+            if (newlyCompleted && (MissionCanvas == null || !MissionCanvas.activeInHierarchy))
             {
                 RedDotSystem.AddCount(RedDotPath, 1);
+            }
+        }
+
+        public void CollectCompletedMissions(ISet<string> target)
+        {
+            if (target == null || Canvas == null) return;
+
+            for (int i = 0; i < Canvas.childCount; i++)
+            {
+                MissionStart ms = Canvas.GetChild(i).GetComponent<MissionStart>();
+                if (ms != null && ms.finished && !string.IsNullOrEmpty(ms.MissionName))
+                    target.Add(ms.MissionName);
+            }
+        }
+
+        public void RestoreCompletedMissions(ICollection<string> completedNames)
+        {
+            if (Canvas == null) return;
+
+            for (int i = 0; i < Canvas.childCount; i++)
+            {
+                MissionStart ms = Canvas.GetChild(i).GetComponent<MissionStart>();
+                if (ms == null) continue;
+
+                bool done = completedNames != null && completedNames.Contains(ms.MissionName);
+                ms.SetFinished(done);
             }
         }
 

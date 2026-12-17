@@ -8499,6 +8499,7 @@ MonoBehaviour:
   missionName: "\u4E3B\u7EBF\u4EFB\u52A1\u4E8C"
   Isopen: 0
   PlayerEnter: 0
+  chestId: Chest_SampleScene_01
 --- !u!61 &655154507
 BoxCollider2D:
   m_ObjectHideFlags: 0

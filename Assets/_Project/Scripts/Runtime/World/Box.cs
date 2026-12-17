@@ -13,7 +13,21 @@ namespace Demo
         public bool Isopen = false;
         public bool PlayerEnter = false;
 
+        [SerializeField] private string chestId;
+        private Sprite _closedSprite;
+
+        public string ChestId => string.IsNullOrEmpty(chestId) ? gameObject.name : chestId;
+
         private int inside;   
+
+        private void Awake()
+        {
+            if (SpriteRenderer == null)
+                SpriteRenderer = GetComponent<SpriteRenderer>();
+
+            if (SpriteRenderer != null)
+                _closedSprite = SpriteRenderer.sprite;
+        }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
@@ -39,6 +53,9 @@ namespace Demo
             if (Isopen) return;
             Isopen = true;
 
+            if (GameManager.Instance != null)
+                GameManager.Instance.MarkChestOpened(ChestId);
+
             if (items != null)
             {
                 for (int i = 0; i < items.Length; i++)
@@ -50,7 +67,19 @@ namespace Demo
             CompleteMission();
         }
 
-      
+        public void RestoreOpenedState(bool opened)
+        {
+            Isopen = opened;
+
+            if (SpriteRenderer != null)
+            {
+                if (opened && open != null)
+                    SpriteRenderer.sprite = open;
+                else if (!opened && _closedSprite != null)
+                    SpriteRenderer.sprite = _closedSprite;
+            }
+        }
+
         private void CompleteMission()
         {
             if (string.IsNullOrEmpty(missionName)) return;

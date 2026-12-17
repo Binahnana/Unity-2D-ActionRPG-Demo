@@ -139,6 +139,46 @@ namespace Demo
             EventCenter.Publish(new InventoryChangedEvent(string.Empty, 0));
         }
 
+        /// <summary>
+        /// 导出当前背包中所有数量大于 0 的物品到存档列表（将 Dictionary 转为 JsonUtility 支持的 List）。
+        /// </summary>
+        public void ExportItems(List<ItemStackData> targetList)
+        {
+            if (targetList == null) return;
+            targetList.Clear();
+
+            foreach (KeyValuePair<string, int> kv in _itemCounts)
+            {
+                if (!string.IsNullOrEmpty(kv.Key) && kv.Value > 0)
+                {
+                    targetList.Add(new ItemStackData(kv.Key, kv.Value));
+                }
+            }
+        }
+
+        /// <summary>
+        /// 从存档快照一次性还原背包与当前装备状态。
+        /// 注意广播事件的 delta 传 0：既通知已打开的背包刷新界面，又避免误触发“新拾取物品”的背包红点。
+        /// </summary>
+        public void LoadSnapshot(IReadOnlyList<ItemStackData> items, string equippedWeaponId)
+        {
+            _itemCounts.Clear();
+            if (items != null)
+            {
+                for (int i = 0; i < items.Count; i++)
+                {
+                    ItemStackData entry = items[i];
+                    if (!string.IsNullOrEmpty(entry.itemId) && entry.count > 0)
+                    {
+                        _itemCounts[entry.itemId] = entry.count;
+                    }
+                }
+            }
+
+            _equippedWeaponId = string.IsNullOrEmpty(equippedWeaponId) ? null : equippedWeaponId;
+            EventCenter.Publish(new InventoryChangedEvent(string.Empty, 0, 0));
+        }
+
         private int SetCountInternal(string itemId, int count)
         {
             int clamped = Math.Max(0, count);

@@ -774,6 +774,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Menu
   panel: {fileID: 1537394020}
+  loadButton: {fileID: 2030268572}
 --- !u!1 &772960365
 GameObject:
   m_ObjectHideFlags: 0

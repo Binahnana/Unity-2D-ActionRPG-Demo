@@ -17,9 +17,10 @@ namespace Demo
         }
 
         public void SetSliderValues()
-        { 
-        SoundManager.instance.SetVolume(BGM[0].value, SFX[0].value);
+        {
+            if (SoundManager.instance == null || BGM == null || BGM.Length == 0 || BGM[0] == null || SFX == null || SFX.Length == 0 || SFX[0] == null) return;
 
+            SoundManager.instance.SetVolume(BGM[0].value, SFX[0].value);
         }
         public void UIShow()
         {
@@ -45,13 +46,24 @@ namespace Demo
         }
         public void SaveButton()
         {
-            GameManager.Instance.SaveGame();
-            SaveCanves.SetActive(true);
-            Invoke("Hidecanvas",1f);
+            if (GameManager.Instance == null) return;
+
+            bool saved = GameManager.Instance.SaveGame();
+            if (saved && SaveCanves != null)
+            {
+                CancelInvoke(nameof(Hidecanvas));
+                SaveCanves.SetActive(true);
+                Invoke(nameof(Hidecanvas), 1f);
+            }
         }
         public void LoadButton()
         {
-            GameManager.Instance.LoadGame();
+            if (GameManager.Instance == null) return;
+
+            if (GameManager.Instance.LoadGame())
+            {
+                UIShow();
+            }
         }
         public void Hidecanvas()
         {
