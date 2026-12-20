@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 namespace Demo
 {
     public class SoundManager : MonoBehaviour
@@ -20,6 +21,13 @@ namespace Demo
             instance = this;
             DontDestroyOnLoad(gameObject);
             InitSfxPool();
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+        private void OnDestroy()
+        {
+            if (instance != this) return;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            instance = null;
         }
         private void InitSfxPool()
         {
@@ -37,13 +45,24 @@ namespace Demo
             if (SFX != null) src.outputAudioMixerGroup = SFX.outputAudioMixerGroup;
             return src;
         }
-        private void Start() => PlayBGM(0);
+        private void Start() => UpdateBGMForScene(SceneManager.GetActiveScene());
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => UpdateBGMForScene(scene);
+        private void UpdateBGMForScene(Scene scene)
+        {
+            if (scene.buildIndex == 0) { StopBGM(); StopLoopSFX(); }
+            else PlayBGM(0);
+        }
         public void PlayBGM(int index)
         {
             if (BGM == null || BGMClips == null || index < 0 || index >= BGMClips.Length) return;
             AudioClip clip = BGMClips[index];
-            if (clip == null || currentBGM == clip) return;
+            if (clip == null || (currentBGM == clip && BGM.isPlaying)) return;
             BGM.clip = clip; BGM.Play(); currentBGM = clip;
+        }
+        public void StopBGM()
+        {
+            if (BGM != null && BGM.isPlaying) BGM.Stop();
+            currentBGM = null;
         }
         public void PlaySFX(int index)
         {

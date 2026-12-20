@@ -100,11 +100,6 @@ namespace Demo
             if (Inventory == null) return;
             Inventory.Clear();
             Inventory.SetCount("handle", 3);
-            Inventory.SetCount("handlepro", 1);
-            Inventory.SetCount("handlemax", 1);
-            Inventory.SetCount("sword", 1);
-            Inventory.SetCount("firesword", 1);
-            Inventory.SetCount("holysword", 1);
         }
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {

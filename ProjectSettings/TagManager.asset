@@ -12,6 +12,7 @@ TagManager:
   - HandlePro
   - sword
   - firesword
+  - holysword
   layers:
   - Default
   - TransparentFX

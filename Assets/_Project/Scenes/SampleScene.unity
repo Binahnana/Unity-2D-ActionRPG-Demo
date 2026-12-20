@@ -5723,6 +5723,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Monster2
   left: {fileID: 625620102}
   right: {fileID: 1829351222}
+  attackPoint: {fileID: 919256227}
+  attackPoint1: {fileID: 790584158}
   enemyId: mushroom
   HPmax: 200
   HPnow: 200
@@ -5742,8 +5744,6 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: a2804f4c94d35994d84d007c10c03bec, type: 3}
   attackSoundDelay: -1
   spriteFacesLeft: 0
-  attackPoint: {fileID: 919256227}
-  attackPoint1: {fileID: 790584158}
   player: {fileID: 1756311383568718160}
   text: {fileID: 2558361819271347068}
   textPrefab: {fileID: 1708869022400747229, guid: 4082783263c9f4b4086dcd11c9999d50, type: 3}
@@ -5877,6 +5877,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Monster1
   left: {fileID: 1386552266}
   right: {fileID: 482590011}
+  attackPoint: {fileID: 381421112}
+  attackPoint1: {fileID: 773050154}
   enemyId: goblin
   HPmax: 100
   HPnow: 100
@@ -5896,8 +5898,6 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: 3a19eea240f7e174aae8f4d55fdbec2d, type: 3}
   attackSoundDelay: -1
   spriteFacesLeft: 0
-  attackPoint: {fileID: 381421112}
-  attackPoint1: {fileID: 773050154}
   player: {fileID: 1756311383568718160}
   text: {fileID: 256058354}
   textPrefab: {fileID: 1708869022400747229, guid: 4082783263c9f4b4086dcd11c9999d50, type: 3}
@@ -7090,7 +7090,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 0}
   m_FillRect: {fileID: 1054153805}
   m_HandleRect: {fileID: 0}
@@ -10326,6 +10326,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Monster1
   left: {fileID: 415076177}
   right: {fileID: 1908590154}
+  attackPoint: {fileID: 3345220833407309220}
+  attackPoint1: {fileID: 3288219149482033349}
   enemyId: goblin
   HPmax: 100
   HPnow: 100
@@ -10345,8 +10347,6 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: 3a19eea240f7e174aae8f4d55fdbec2d, type: 3}
   attackSoundDelay: -1
   spriteFacesLeft: 0
-  attackPoint: {fileID: 3345220833407309220}
-  attackPoint1: {fileID: 3288219149482033349}
   player: {fileID: 1756311383568718160}
   text: {fileID: 1679303407}
   textPrefab: {fileID: 1708869022400747229, guid: 4082783263c9f4b4086dcd11c9999d50, type: 3}
@@ -11828,6 +11828,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlyingEye
   left: {fileID: 120474539}
   right: {fileID: 1879509567}
+  attackPoint: {fileID: 1184246038}
+  attackPoint1: {fileID: 811531603}
   enemyId: flying_eye
   HPmax: 130
   HPnow: 130
@@ -11847,8 +11849,6 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: 039a2303c7664604580096d453169aab, type: 3}
   attackSoundDelay: -1
   spriteFacesLeft: 0
-  attackPoint: {fileID: 1184246038}
-  attackPoint1: {fileID: 811531603}
   player: {fileID: 1756311383568718160}
   text: {fileID: 1619105324}
   textPrefab: {fileID: 1708869022400747229, guid: 4082783263c9f4b4086dcd11c9999d50, type: 3}
@@ -13047,6 +13047,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Skeleton
   left: {fileID: 1596269766}
   right: {fileID: 712733402}
+  attackPoint: {fileID: 11444396}
+  attackPoint1: {fileID: 2120042403}
   enemyId: skeleton
   HPmax: 100
   HPnow: 100
@@ -13066,8 +13068,6 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: e980c6d4be2f28e46811dc4f8b7fcf87, type: 3}
   attackSoundDelay: -1
   spriteFacesLeft: 0
-  attackPoint: {fileID: 11444396}
-  attackPoint1: {fileID: 2120042403}
   player: {fileID: 1756311383568718160}
   text: {fileID: 1301396348}
   textPrefab: {fileID: 1708869022400747229, guid: 4082783263c9f4b4086dcd11c9999d50, type: 3}
@@ -13365,6 +13365,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Skeleton
   left: {fileID: 1993656142}
   right: {fileID: 1390408118}
+  attackPoint: {fileID: 817009585}
+  attackPoint1: {fileID: 1884047857}
   enemyId: skeleton
   HPmax: 100
   HPnow: 100
@@ -13384,8 +13386,6 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: e980c6d4be2f28e46811dc4f8b7fcf87, type: 3}
   attackSoundDelay: -1
   spriteFacesLeft: 0
-  attackPoint: {fileID: 817009585}
-  attackPoint1: {fileID: 1884047857}
   player: {fileID: 1756311383568718160}
   text: {fileID: 1108225546}
   textPrefab: {fileID: 1708869022400747229, guid: 4082783263c9f4b4086dcd11c9999d50, type: 3}
@@ -80420,6 +80420,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Monster2
   left: {fileID: 1170517648}
   right: {fileID: 1561201718}
+  attackPoint: {fileID: 254290348}
+  attackPoint1: {fileID: 2110714774}
   enemyId: mushroom
   HPmax: 200
   HPnow: 200
@@ -80439,8 +80441,6 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: a2804f4c94d35994d84d007c10c03bec, type: 3}
   attackSoundDelay: -1
   spriteFacesLeft: 0
-  attackPoint: {fileID: 254290348}
-  attackPoint1: {fileID: 2110714774}
   player: {fileID: 1756311383568718160}
   text: {fileID: 2108938547}
   textPrefab: {fileID: 1708869022400747229, guid: 4082783263c9f4b4086dcd11c9999d50, type: 3}
@@ -80481,6 +80481,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Skeleton
   left: {fileID: 75965012}
   right: {fileID: 1950773467}
+  attackPoint: {fileID: 81694189}
+  attackPoint1: {fileID: 1066558367}
   enemyId: skeleton
   HPmax: 100
   HPnow: 100
@@ -80500,8 +80502,6 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: e980c6d4be2f28e46811dc4f8b7fcf87, type: 3}
   attackSoundDelay: -1
   spriteFacesLeft: 0
-  attackPoint: {fileID: 81694189}
-  attackPoint1: {fileID: 1066558367}
   player: {fileID: 1756311383568718160}
   text: {fileID: 1131732090}
   textPrefab: {fileID: 1708869022400747229, guid: 4082783263c9f4b4086dcd11c9999d50, type: 3}
@@ -85869,6 +85869,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Monster2
   left: {fileID: 872177413}
   right: {fileID: 529743239}
+  attackPoint: {fileID: 2056578239}
+  attackPoint1: {fileID: 1786826912}
   enemyId: mushroom
   HPmax: 200
   HPnow: 200
@@ -85888,8 +85890,6 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: a2804f4c94d35994d84d007c10c03bec, type: 3}
   attackSoundDelay: -1
   spriteFacesLeft: 0
-  attackPoint: {fileID: 2056578239}
-  attackPoint1: {fileID: 1786826912}
   player: {fileID: 1756311383568718160}
   text: {fileID: 1413918595}
   textPrefab: {fileID: 1708869022400747229, guid: 4082783263c9f4b4086dcd11c9999d50, type: 3}
@@ -85930,6 +85930,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Skeleton
   left: {fileID: 2122525635}
   right: {fileID: 89469651}
+  attackPoint: {fileID: 361612303}
+  attackPoint1: {fileID: 758679612}
   enemyId: skeleton
   HPmax: 100
   HPnow: 100
@@ -85949,8 +85951,6 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: e980c6d4be2f28e46811dc4f8b7fcf87, type: 3}
   attackSoundDelay: -1
   spriteFacesLeft: 0
-  attackPoint: {fileID: 361612303}
-  attackPoint1: {fileID: 758679612}
   player: {fileID: 1756311383568718160}
   text: {fileID: 1500686815}
   textPrefab: {fileID: 1708869022400747229, guid: 4082783263c9f4b4086dcd11c9999d50, type: 3}
@@ -86600,6 +86600,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlyingEye
   left: {fileID: 737414855}
   right: {fileID: 491381858}
+  attackPoint: {fileID: 1377600237}
+  attackPoint1: {fileID: 1794322202}
   enemyId: flying_eye
   HPmax: 130
   HPnow: 130
@@ -86619,8 +86621,6 @@ MonoBehaviour:
   attackSound: {fileID: 8300000, guid: 039a2303c7664604580096d453169aab, type: 3}
   attackSoundDelay: -1
   spriteFacesLeft: 0
-  attackPoint: {fileID: 1377600237}
-  attackPoint1: {fileID: 1794322202}
   player: {fileID: 1756311383568718160}
   text: {fileID: 1842538253}
   textPrefab: {fileID: 1708869022400747229, guid: 4082783263c9f4b4086dcd11c9999d50, type: 3}
@@ -88717,10 +88717,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NPCTalk
   Content: {fileID: 1379210792}
   ContentText:
-  - "\u6211\u662F\u9A91\u58EB\u56E2\u56E2\u957F\u6587\u68EE\uFF08\u70B9\u51FB\u5BF9\u8BDD\u6846\u7EE7\u7EED\uFF09"
-  - "\u5728\u8FD9\u5EA7\u6700\u4E1C\u8FB9\u7684\u5730\u65B9\u6709\u7740\u5F3A\u5927\u7684\u9B54\u738B"
-  - "\u8FD9\u6B21\u7684\u76EE\u6807\u662F\u8BA8\u4F10\u9B54\u738B"
-  - "\u52A0\u6CB9\u5427\u52C7\u8005"
+  - "\u9B54\u738B\u519B\u5360\u9886\u4E86\u8FD9\u4E2A\u6D1E\u7A74\u4F5C\u4E3A\u57FA\u5730\uFF08\u70B9\u51FB\u5BF9\u8BDD\u6846\u7EE7\u7EED\uFF09"
+  - "\u4E3A\u4E86\u5C0F\u9547\u7684\u5B89\u5B81\u51FB\u6740\u9B54\u738B\u5427"
+  - "\u62DC\u6258\u4F60\u4E86\u52C7\u58EB"
 --- !u!1 &1966545409
 GameObject:
   m_ObjectHideFlags: 0
@@ -91686,8 +91685,8 @@ MonoBehaviour:
   attackDamage: 30
   attackBoxLifetime: 0
   lockMoveDuringAttack: 1
-  attackMomentumKeep: 0
   lockFacingDuringAttack: 1
+  attackMomentumKeep: 0
   attackPoint: {fileID: 668934139654568552}
   attackPoint1: {fileID: 6924724763879616139}
   attackbox: {fileID: 1724499211805936356, guid: 11f29528686ecaa4ea453dc7fee64612, type: 3}

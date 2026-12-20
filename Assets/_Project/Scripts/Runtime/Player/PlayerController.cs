@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Demo.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -38,7 +37,6 @@ namespace Demo
         [Tooltip("留 Nothing = 检测所有层（代码会排除玩家自身）")]
         public LayerMask GroundLayer;
         private readonly Collider2D[] groundHits = new Collider2D[8];
-        private readonly HashSet<int> pickedUp = new HashSet<int>();
         internal bool IsGrounded = true, counterSwing;
         internal float dashCdEnd;
         private bool groundedNow, airborneFlagSent, wasGrounded = true, Isequip;
@@ -88,6 +86,7 @@ namespace Demo
         private void OnTriggerStay2D(Collider2D collision)
         {
             GameObject go = collision.gameObject;
+            if (!go.activeInHierarchy) return;
             string id = go.tag switch
             {
                 "Handle" => "handle",
@@ -95,12 +94,14 @@ namespace Demo
                 "HandleMax" => "handlemax",
                 "sword" => "sword",
                 "firesword" => "firesword",
+                "holysword" => "holysword",
                 _ => null
             };
-            if (id == null || !pickedUp.Add(go.GetInstanceID())) return;
+            if (id == null) return;
+            EnemyDrop drop = go.GetComponent<EnemyDrop>();
+            if (drop != null && !drop.TryClaimPickup()) return;
             GameManager.Instance.AddItem(id);
             GameObjectPool.Release(go);
-            pickedUp.Remove(go.GetInstanceID());
         }
         internal void SetFacing(float horizontalInput)
         {
