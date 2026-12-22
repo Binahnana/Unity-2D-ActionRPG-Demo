@@ -1,8 +1,7 @@
-using System.Collections;
 using UnityEngine;
 namespace Demo
 {
-    // 受击闪白：全怪物共用一份静态材质，避免每次受击实例化材质导致泄漏
+    // 受击闪白：共用静态材质 + Update/unscaledDeltaTime 零 GC 驱动
     public class SpriteHitFlash : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer spriteRenderer;
@@ -11,43 +10,51 @@ namespace Demo
         private static Material _sharedFlashMaterial;
         private Material _originalMaterial;
         private Color _originalColor = Color.white;
-        private Coroutine _flashRoutine;
-        private bool _isFlashing;
+        private bool _isFlashing, _hasCustomBaseColor;
+        private float _flashRemaining;
         private void Awake()
         {
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
             if (spriteRenderer != null) { _originalMaterial = spriteRenderer.sharedMaterial; _originalColor = spriteRenderer.color; }
         }
+        private void Update()
+        {
+            if (!_isFlashing) return;
+            _flashRemaining -= Time.unscaledDeltaTime;
+            if (_flashRemaining <= 0f) RestoreOriginal();
+        }
         private void OnDisable() => RestoreOriginal();
+        public void SetBaseColor(Color color)
+        {
+            _originalColor = color;
+            _hasCustomBaseColor = true;
+            if (!_isFlashing && spriteRenderer != null) spriteRenderer.color = color;
+        }
         public void TriggerFlash(float duration = -1f)
         {
             if (spriteRenderer == null || !isActiveAndEnabled) return;
-            float time = duration > 0f ? duration : defaultDuration;
-            if (_flashRoutine != null) StopCoroutine(_flashRoutine);
-            _flashRoutine = StartCoroutine(FlashCoroutine(time));
-        }
-        private IEnumerator FlashCoroutine(float duration)
-        {
             Material flashMat = GetOrCreateFlashMaterial();
-            if (flashMat != null)
+            if (flashMat == null) return;
+            float time = duration > 0f ? duration : defaultDuration;
+            if (!_isFlashing)
             {
-                if (!_isFlashing) { _originalMaterial = spriteRenderer.sharedMaterial; _originalColor = spriteRenderer.color; _isFlashing = true; }
-                spriteRenderer.sharedMaterial = flashMat;
-                spriteRenderer.color = flashColor;
-                yield return new WaitForSecondsRealtime(duration); // 顿帧期间也能按时恢复
+                _originalMaterial = spriteRenderer.sharedMaterial;
+                if (!_hasCustomBaseColor) _originalColor = spriteRenderer.color;
+                _isFlashing = true;
             }
-            RestoreOriginal();
-            _flashRoutine = null;
+            spriteRenderer.sharedMaterial = flashMat;
+            spriteRenderer.color = flashColor;
+            _flashRemaining = Mathf.Max(_flashRemaining, time);
         }
         private void RestoreOriginal()
         {
-            if (_flashRoutine != null) { StopCoroutine(_flashRoutine); _flashRoutine = null; }
             if (_isFlashing && spriteRenderer != null)
             {
                 if (_originalMaterial != null) spriteRenderer.sharedMaterial = _originalMaterial;
                 spriteRenderer.color = _originalColor;
             }
             _isFlashing = false;
+            _flashRemaining = 0f;
         }
         private static Material GetOrCreateFlashMaterial()
         {

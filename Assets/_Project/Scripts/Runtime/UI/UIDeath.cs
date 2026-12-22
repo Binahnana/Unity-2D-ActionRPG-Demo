@@ -1,7 +1,6 @@
 using System.Collections;
 using Demo.Core;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 namespace Demo
 {
     public class UIDeath : MonoBehaviour
@@ -19,6 +18,7 @@ namespace Demo
         }
         public void Restart()
         {
+            if (SceneLoadManager.IsBusy) return;
             if (panel != null) panel.SetActive(false);
             GameManager gm = GameManager.Instance;
             if (gm != null)
@@ -29,7 +29,7 @@ namespace Demo
             }
             Time.timeScale = 1f;
             RedDotSystem.ResetAllCounts();
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            SceneLoadManager.Instance?.ReloadCurrentScene();
         }
         public void QuitGame()
         {

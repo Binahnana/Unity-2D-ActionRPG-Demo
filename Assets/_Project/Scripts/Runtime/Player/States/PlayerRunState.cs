@@ -8,13 +8,19 @@ namespace Demo
         public override void OnEnter()
         {
             Player.playerState = PlayerState.Run;
-            Player.Animator.SetBool("Isrun", true);
+            Player.Animator.SetBool(PlayerController.HashIsRun, true);
             Player.UpdateRunLoopSFX();
         }
         public override void OnUpdate()
         {
+            if (Time.time > Player.ComboResetUntil) Player.ComboStep = 0;
             Player.XInput = Input.GetAxisRaw("Horizontal");
-            if (Input.GetKeyDown(KeyCode.J) && Player.CanAttack) { Machine.ChangeState(Player.AttackState); return; }
+            if (Player.CanAttack && Player.TryConsumeBufferedAttack(out bool isHeavy))
+            {
+                Player.NextAttackIsHeavy = isHeavy;
+                Machine.ChangeState(Player.AttackState);
+                return;
+            }
             if (Input.GetKeyDown(KeyCode.K) && Player.candefend) { Machine.ChangeState(Player.DefendState); return; }
             if (Player.XInput == 0) { Machine.ChangeState(Player.IdleState); return; }
             Player.SetFacing(Player.XInput);

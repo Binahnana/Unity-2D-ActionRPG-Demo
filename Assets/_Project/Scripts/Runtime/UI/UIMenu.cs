@@ -1,6 +1,5 @@
 using Demo.Core;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 namespace Demo
 {
@@ -18,7 +17,7 @@ namespace Demo
         public void UIShow() { SoundManager s = SoundManager.instance; if (s == null) return; Sync(BGM, s.BGM.volume); Sync(SFX, s.SFX.volume); }
         private static void Sync(Slider[] sliders, float value) { if (sliders != null && sliders.Length > 0 && sliders[0] != null) sliders[0].value = value; }
         public void Exit() { if (UIManager.Instance != null) UIManager.Instance.ClosePopup("Setting"); else gameObject.SetActive(false); }
-        public void BacktoStart() { RedDotSystem.ResetAllCounts(); SceneManager.LoadScene(0); }
+        public void BacktoStart() { if (SceneLoadManager.IsBusy) return; RedDotSystem.ResetAllCounts(); SceneLoadManager.Instance?.LoadMainMenu(); }
         public void SaveButton()
         {
             if (GameManager.Instance == null || !GameManager.Instance.SaveGame() || SaveCanves == null) return;

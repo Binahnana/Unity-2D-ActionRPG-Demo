@@ -11,9 +11,9 @@ namespace Demo
         {
             Player.playerState = PlayerState.Dash;
             Player.StopRunLoopSFX();
-            Player.Animator.SetTrigger("Isdash");
+            Player.Animator.SetTrigger(PlayerController.HashIsDash);
             if (SoundManager.instance != null) SoundManager.instance.PlaySFX(Player.dashSound, 1f, 0.95f, 1.06f);
-            Player.Animator.SetBool("IsAirborne", false);
+            Player.Animator.SetBool(PlayerController.HashIsAirborne, false);
             _enterTime = Time.time;
             _dashDir = Player.Isleft ? -1f : 1f;
         }
@@ -23,12 +23,17 @@ namespace Demo
             Player.XInput = Input.GetAxisRaw("Horizontal");
             if (Time.time - _enterTime >= Player.dashTime)
             {
-                Player.dashCdEnd = Time.time + Player.dashCooldown;
-                Machine.ChangeState(Player.XInput != 0f ? Player.RunState : Player.IdleState);
+                Player.StartDashCooldown();
+                if (!Player.IsGrounded)
+                {
+                    Player.SkipNextJumpImpulse = true;
+                    Machine.ChangeState(Player.JumpState);
+                }
+                else Machine.ChangeState(Player.XInput != 0f ? Player.RunState : Player.IdleState);
             }
         }
         public override void OnFixedUpdate() =>
             Player.rb.linearVelocity = new Vector2(_dashDir * Player.dashlength, Player.rb.linearVelocity.y);
-        public override void OnExit() => Player.ResetAirborneFlag();
+        public override void OnExit() => Player.SyncAirborneFlag();
     }
 }

@@ -13,7 +13,7 @@ namespace Demo
         private Animator anim;
         private bool hitOnce, _activated;
         private float _elapsed;
-        private void Awake() { col = GetComponent<Collider2D>(); anim = GetComponent<Animator>(); }
+        private void Awake() { col = GetComponent<Collider2D>(); anim = GetComponentInChildren<Animator>(); }
         public void OnSpawnFromPool()
         {
             hitOnce = _activated = false;

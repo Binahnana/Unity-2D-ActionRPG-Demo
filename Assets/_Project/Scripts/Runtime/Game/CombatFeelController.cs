@@ -1,17 +1,17 @@
-using System.Collections;
 using Demo.Core;
 using Unity.Cinemachine;
 using UnityEngine;
 namespace Demo
 {
-    // 打击感总控：顿帧 + Cinemachine 震屏；CameraOffset 在 Finalize 阶段叠加，绕过 PositionComposer 的阻尼与死区
+    // 打击感总控：顿帧 + Cinemachine 震屏，Update/unscaledDeltaTime 驱动实现零 GC 并保留最强反馈
     public class CombatFeelController : MonoBehaviour
     {
         [SerializeField] private CinemachineCameraOffset cameraOffset;
         [SerializeField] private float shakeMultiplier = 2.2f;
         [Range(0f, 0.2f)]
         [SerializeField] private float hitstopTimeScale = 0.04f;
-        private Coroutine _hitstopRoutine, _shakeRoutine;
+        private bool _hitstopActive, _shakeActive;
+        private float _hitstopRemaining, _shakeRemaining, _shakeDuration, _shakeIntensity;
         private void Awake()
         {
             if (cameraOffset == null) cameraOffset = GetComponent<CinemachineCameraOffset>();
@@ -26,43 +26,73 @@ namespace Demo
         {
             if (evt.HitstopDuration > 0f)
             {
-                if (_hitstopRoutine != null) StopCoroutine(_hitstopRoutine);
-                _hitstopRoutine = StartCoroutine(HitstopCoroutine(evt.HitstopDuration));
+                _hitstopRemaining = Mathf.Max(_hitstopRemaining, evt.HitstopDuration);
+                if (!_hitstopActive)
+                {
+                    _hitstopActive = true;
+                    Time.timeScale = hitstopTimeScale;
+                }
             }
             if (evt.ShakeIntensity > 0f && evt.ShakeDuration > 0f && cameraOffset != null)
             {
-                if (_shakeRoutine != null) StopCoroutine(_shakeRoutine);
-                _shakeRoutine = StartCoroutine(ShakeCoroutine(evt.ShakeIntensity, evt.ShakeDuration));
+                float scaled = evt.ShakeIntensity * shakeMultiplier;
+                if (!_shakeActive)
+                {
+                    _shakeActive = true;
+                    _shakeIntensity = scaled;
+                    _shakeRemaining = evt.ShakeDuration;
+                    _shakeDuration = evt.ShakeDuration;
+                }
+                else
+                {
+                    _shakeIntensity = Mathf.Max(_shakeIntensity, scaled);
+                    _shakeRemaining = Mathf.Max(_shakeRemaining, evt.ShakeDuration);
+                    _shakeDuration = Mathf.Max(_shakeDuration, _shakeRemaining);
+                }
             }
         }
-        private IEnumerator HitstopCoroutine(float duration)
+        private void Update()
         {
-            Time.timeScale = hitstopTimeScale;
-            // 顿帧期间 timeScale 接近 0，必须用真实时间等待
-            yield return new WaitForSecondsRealtime(duration);
-            Time.timeScale = 1f;
-            _hitstopRoutine = null;
-        }
-        private IEnumerator ShakeCoroutine(float intensity, float duration)
-        {
-            float scaledIntensity = intensity * shakeMultiplier;
-            float elapsed = 0f;
-            while (elapsed < duration)
+            float dt = Time.unscaledDeltaTime; // 顿帧期间 timeScale 接近 0，必须用真实时间
+            if (_hitstopActive)
             {
-                float damp = 1f - Mathf.Clamp01(elapsed / duration);
-                float angle = Random.Range(0f, Mathf.PI * 2f);
-                float mag = scaledIntensity * damp * Random.Range(0.65f, 1f);
-                cameraOffset.Offset = new Vector3(Mathf.Cos(angle) * mag, Mathf.Sin(angle) * mag, 0f);
-                yield return null;
-                elapsed += Time.unscaledDeltaTime; // 顿帧期间画面也能抖动
+                _hitstopRemaining -= dt;
+                if (_hitstopRemaining <= 0f)
+                {
+                    _hitstopActive = false;
+                    _hitstopRemaining = 0f;
+                    Time.timeScale = 1f;
+                }
             }
-            cameraOffset.Offset = Vector3.zero;
-            _shakeRoutine = null;
+            if (_shakeActive && cameraOffset != null)
+            {
+                _shakeRemaining -= dt;
+                if (_shakeRemaining <= 0f)
+                {
+                    _shakeActive = false;
+                    _shakeRemaining = 0f;
+                    _shakeDuration = 0f;
+                    _shakeIntensity = 0f;
+                    cameraOffset.Offset = Vector3.zero;
+                }
+                else
+                {
+                    float damp = _shakeDuration > 0f ? Mathf.Clamp01(_shakeRemaining / _shakeDuration) : 0f;
+                    float angle = Random.Range(0f, Mathf.PI * 2f);
+                    float mag = _shakeIntensity * damp * Random.Range(0.65f, 1f);
+                    cameraOffset.Offset = new Vector3(Mathf.Cos(angle) * mag, Mathf.Sin(angle) * mag, 0f);
+                }
+            }
         }
         private void RestoreAll()
         {
-            if (_hitstopRoutine != null) { StopCoroutine(_hitstopRoutine); _hitstopRoutine = null; Time.timeScale = 1f; }
-            if (_shakeRoutine != null) { StopCoroutine(_shakeRoutine); _shakeRoutine = null; }
+            if (_hitstopActive) Time.timeScale = 1f;
+            _hitstopActive = false;
+            _hitstopRemaining = 0f;
+            _shakeActive = false;
+            _shakeRemaining = 0f;
+            _shakeDuration = 0f;
+            _shakeIntensity = 0f;
             if (cameraOffset != null) cameraOffset.Offset = Vector3.zero;
         }
     }

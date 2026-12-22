@@ -16,7 +16,7 @@ namespace Demo
             Player.XInput = 0;
             Player.rb.linearVelocityX = 0;
             Player.CanAttack = false;
-            Player.Animator.SetBool("Isdefend", true);
+            Player.Animator.SetBool(PlayerController.HashIsDefend, true);
             if (SoundManager.instance != null) SoundManager.instance.PlaySFX(Player.defendSound, 0.9f, 0.96f, 1.05f);
         }
         public override void OnUpdate()
@@ -29,20 +29,20 @@ namespace Demo
                 return;
             }
             // 反击斩播完、盾还没放下来时恢复举盾姿势
-            if (!Player.Animator.GetBool("Isdefend"))
+            if (!Player.Animator.GetBool(PlayerController.HashIsDefend))
             {
                 AnimatorStateInfo st = Player.Animator.GetCurrentAnimatorStateInfo(0);
-                if (!st.IsName("attack") && !Player.Animator.IsInTransition(0))
-                    Player.Animator.SetBool("Isdefend", true);
+                if (st.shortNameHash != PlayerController.HashAttackState && !Player.Animator.IsInTransition(0))
+                    Player.Animator.SetBool(PlayerController.HashIsDefend, true);
             }
         }
         public override void OnFixedUpdate() =>
             Player.rb.linearVelocity = new Vector2(0f, Player.rb.linearVelocity.y);
         public override void OnExit()
         {
-            Player.Animator.SetBool("Isdefend", false);
+            Player.Animator.SetBool(PlayerController.HashIsDefend, false);
             Player.CanAttack = true;
-            Player.ScheduleResetDefendCooldown();
+            Player.StartDefendCooldown();
         }
     }
 }

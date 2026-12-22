@@ -9,7 +9,12 @@ namespace Demo
         {
             Boss.currentState = BossState.Idle;
             Boss.CanMove = false;
-            if (Boss.animator != null) Boss.animator.SetBool("Isrun", false);
+            if (Boss.animator != null)
+            {
+                Boss.ResetActionTriggers();
+                Boss.animator.SetBool(BossController.HashIsRun, false);
+                Boss.animator.Play(BossController.HashIdleState, 0, 0f);
+            }
         }
     }
 }

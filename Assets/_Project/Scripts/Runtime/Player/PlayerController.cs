@@ -6,6 +6,20 @@ namespace Demo
     public enum PlayerState { Idle, Run, Jump, Dash, Attack, Defend, TakeDamage, Dead }
     public class PlayerController : MonoBehaviour, IDamageable
     {
+        internal static readonly int HashIsRun = Animator.StringToHash("Isrun");
+        internal static readonly int HashIsAirborne = Animator.StringToHash("IsAirborne");
+        internal static readonly int HashIsAttack = Animator.StringToHash("Isattack");
+        internal static readonly int HashIsAttacking = Animator.StringToHash("IsAttacking");
+        internal static readonly int HashAttackSpeed = Animator.StringToHash("AttackSpeed");
+        internal static readonly int HashAttackState = Animator.StringToHash("attack");
+        internal static readonly int HashLight1State = Animator.StringToHash("light1");
+        internal static readonly int HashLight2State = Animator.StringToHash("light2");
+        internal static readonly int HashHeavyState = Animator.StringToHash("heavy");
+        internal static readonly int HashAirAttackState = Animator.StringToHash("airAttack");
+        internal static readonly int HashIsTakeDmg = Animator.StringToHash("IsTakeDmg");
+        internal static readonly int HashIsDead = Animator.StringToHash("Isdead");
+        internal static readonly int HashIsDash = Animator.StringToHash("Isdash");
+        internal static readonly int HashIsDefend = Animator.StringToHash("Isdefend");
         public PlayerState playerState = PlayerState.Idle;
         public float movespeed;
         public Slider Slider;
@@ -22,11 +36,13 @@ namespace Demo
         public float jumpVelocity = 11.5f, groundCheckDepth = 0.14f, maxJumpTime = 3f;
         public KeyCode dashKey = KeyCode.LeftShift;
         public float dashlength = 15f, dashTime = 0.2f, dashCooldown = 0.5f;
-        public AudioClip attackSound, hitSound, jumpSound, landSound, dashSound, defendSound, takeDamageSound, deathSound, runSound;
+        public AudioClip attackSound, hitSound, parryCounterSound, jumpSound, landSound, dashSound, defendSound, takeDamageSound, deathSound, runSound;
         [Range(0f, 1f)] public float runSoundVolume = 0.65f;
         public float takeDamageTime = 0.4f;
         public bool CanAttack = true;
         public float attackDamage = 30f, attackBoxLifetime = 0f;
+        public KeyCode heavyAttackKey = KeyCode.U;
+        public float attackBufferDuration = 0.22f, comboResetWindow = 0.75f, airAttackLiftVelocity = 3.2f, airAttackControlMultiplier = 0.65f;
         public bool lockMoveDuringAttack = true, lockFacingDuringAttack = true;
         [Range(0f, 1f)] public float attackMomentumKeep = 0f;
         public Transform attackPoint, attackPoint1;
@@ -38,9 +54,15 @@ namespace Demo
         public LayerMask GroundLayer;
         private readonly Collider2D[] groundHits = new Collider2D[8];
         internal bool IsGrounded = true, counterSwing;
-        internal float dashCdEnd;
-        private bool groundedNow, airborneFlagSent, wasGrounded = true, Isequip;
-        private float counterCdEnd, nextLandSoundTime;
+        internal bool NextAttackIsHeavy, UsedAirAttackStall, SkipNextJumpImpulse;
+        internal int ComboStep;
+        internal float ComboResetUntil;
+        internal float CurrentAttackDamageMultiplier = 1f, CurrentAttackBoxScale = 1f, CurrentAttackBoxYOffset;
+        internal float CurrentAttackHitstop = 0.045f, CurrentAttackShake = 0.18f, CurrentAttackShakeDuration = 0.12f;
+        internal bool CurrentAttackIsHeavy;
+        internal float dashCdEnd, defendCdEnd;
+        private bool groundedNow, airborneFlagSent, wasGrounded = true, Isequip, _bufferedAttackHeavy;
+        private float counterCdEnd, nextLandSoundTime, _attackBufferUntil = -1f;
         private string currentequip;
         private Collider2D selfCollider;
         public StateMachine StateMachine { get; private set; }
@@ -73,14 +95,27 @@ namespace Demo
         private void Start()
         {
             playerState = PlayerState.Idle;
-            Animator.SetBool("Isrun", false);
-            Animator.SetBool("IsAirborne", false);
+            Animator.SetBool(HashIsRun, false);
+            Animator.SetBool(HashIsAirborne, false);
+            Animator.SetBool(HashIsAttacking, false);
+            Animator.SetFloat(HashAttackSpeed, 1f);
             CanAttack = true;
             HPnow = HPmax;
             Slider.value = HPnow / HPmax;
             StateMachine.Initialize(IdleState);
         }
-        private void Update() { CheckGround(); StateMachine.Update(); UpdateRunLoopSFX(); }
+        private void Update()
+        {
+            if (!Isdead)
+            {
+                candefend = playerState != PlayerState.Defend && Time.time >= defendCdEnd;
+                if (Input.GetKeyDown(heavyAttackKey)) { _attackBufferUntil = Time.time + attackBufferDuration; _bufferedAttackHeavy = true; }
+                else if (Input.GetKeyDown(KeyCode.J)) { _attackBufferUntil = Time.time + attackBufferDuration; _bufferedAttackHeavy = false; }
+            }
+            CheckGround();
+            StateMachine.Update();
+            UpdateRunLoopSFX();
+        }
         private void OnDisable() => StopRunLoopSFX();
         private void FixedUpdate() => StateMachine.FixedUpdate();
         private void OnTriggerStay2D(Collider2D collision)
@@ -102,6 +137,35 @@ namespace Demo
             if (drop != null && !drop.TryClaimPickup()) return;
             GameManager.Instance.AddItem(id);
             GameObjectPool.Release(go);
+        }
+        internal bool TryConsumeBufferedAttack(out bool isHeavy)
+        {
+            if (!Isdead && Time.time <= _attackBufferUntil)
+            {
+                isHeavy = _bufferedAttackHeavy;
+                _attackBufferUntil = -1f;
+                _bufferedAttackHeavy = false;
+                return true;
+            }
+            isHeavy = false;
+            return false;
+        }
+        internal void ClearAttackBuffer() { _attackBufferUntil = -1f; _bufferedAttackHeavy = false; }
+        internal void StartDashCooldown()
+        {
+            dashCdEnd = Time.time + dashCooldown;
+            EventCenter.Publish(new AbilityCooldownEvent(CombatAbilityType.Dash, dashCooldown, dashCooldown));
+        }
+        internal void StartDefendCooldown()
+        {
+            defendCdEnd = Time.time + defendcooldowntime;
+            candefend = false;
+            EventCenter.Publish(new AbilityCooldownEvent(CombatAbilityType.Defend, defendcooldowntime, defendcooldowntime));
+        }
+        internal void StartCounterCooldown()
+        {
+            counterCdEnd = Time.time + countercooldowntime;
+            EventCenter.Publish(new AbilityCooldownEvent(CombatAbilityType.Parry, countercooldowntime, countercooldowntime));
         }
         internal void SetFacing(float horizontalInput)
         {
@@ -154,33 +218,54 @@ namespace Demo
                 if (groundHits[i] != selfCollider) { groundedNow = true; break; }
             if (rb != null && rb.linearVelocity.y > 0.5f) groundedNow = false;
             IsGrounded = groundedNow;
+            if (groundedNow) UsedAirAttackStall = false;
             if (!wasGrounded && groundedNow && Time.time >= nextLandSoundTime)
             {
                 if (SoundManager.instance != null) SoundManager.instance.PlaySFX(landSound, 0.85f, 0.92f, 1.08f);
                 nextLandSoundTime = Time.time + 0.18f;
             }
             wasGrounded = groundedNow;
-            bool airborne = !groundedNow;
-            if (airborne != airborneFlagSent) { Animator.SetBool("IsAirborne", airborne); airborneFlagSent = airborne; }
+            if (playerState != PlayerState.Attack && playerState != PlayerState.Dash)
+            {
+                bool airborne = !groundedNow;
+                if (airborne != airborneFlagSent) { Animator.SetBool(HashIsAirborne, airborne); airborneFlagSent = airborne; }
+            }
+        }
+        internal void SyncAirborneFlag()
+        {
+            bool airborne = !IsGrounded;
+            Animator.SetBool(HashIsAirborne, airborne);
+            airborneFlagSent = airborne;
         }
         internal void SetAirborneFlag(bool value) => airborneFlagSent = value;
         internal void ResetAirborneFlag() => airborneFlagSent = false;
         internal void ScheduleAttackBox(float delay = 0.2f) => Invoke(nameof(AttackBox), delay);
         internal void CancelAttackBox() => CancelInvoke(nameof(AttackBox));
         internal bool DetectAttack() =>
-            Animator != null && (Animator.GetCurrentAnimatorStateInfo(0).IsName("attack") ||
-                (Animator.IsInTransition(0) && Animator.GetNextAnimatorStateInfo(0).IsName("attack")));
-        // 动画帧事件入口
+            Animator != null && (Animator.GetCurrentAnimatorStateInfo(0).shortNameHash == HashAttackState ||
+                (Animator.IsInTransition(0) && Animator.GetNextAnimatorStateInfo(0).shortNameHash == HashAttackState));
+        // 供状态机计时器或动画事件触发攻击盒生成
         public void AttackBox()
         {
             if (counterSwing) { counterSwing = false; return; }
             GameObject prefab = Isleft ? attackbox : attackbox1;
             Transform point = Isleft ? attackPoint : attackPoint1;
-            if (prefab == null) return;
-            GameObject go = GameObjectPool.Get(prefab, point.position, point.rotation);
-            go.transform.localScale = Vector3.one;
+            if (prefab == null || point == null) return;
+            Vector3 spawnPos = point.position + new Vector3(0f, CurrentAttackBoxYOffset, 0f);
+            GameObject go = GameObjectPool.Get(prefab, spawnPos, point.rotation);
+            go.transform.localScale = Vector3.one * CurrentAttackBoxScale;
             PlayerAttackbox bx = go.GetComponent<PlayerAttackbox>();
-            if (bx != null) { bx.damage = attackDamage; bx.attacker = gameObject; bx.hitSound = hitSound; if (attackBoxLifetime > 0f) bx.destroyTime = attackBoxLifetime; }
+            if (bx != null)
+            {
+                bx.damage = attackDamage * CurrentAttackDamageMultiplier;
+                bx.attacker = gameObject;
+                bx.hitSound = hitSound;
+                bx.hitstopDuration = CurrentAttackHitstop;
+                bx.shakeIntensity = CurrentAttackShake;
+                bx.shakeDuration = CurrentAttackShakeDuration;
+                bx.isHeavyAttack = CurrentAttackIsHeavy;
+                if (attackBoxLifetime > 0f) bx.destroyTime = attackBoxLifetime;
+            }
             go.SetActive(true);
         }
         public void TakeDamage(float damage, GameObject attacker = null)
@@ -194,19 +279,20 @@ namespace Demo
             EventCenter.Publish(new HitFeedbackEvent(0.05f, 0.22f, 0.12f));
             ChangeState(HPnow <= 0 ? PlayerState.Dead : PlayerState.TakeDamage);
         }
-        public void setcandefend() => candefend = true;
-        internal void ScheduleResetDefendCooldown() { CancelInvoke(nameof(setcandefend)); Invoke(nameof(setcandefend), defendcooldowntime); }
+        public void setcandefend() { defendCdEnd = 0f; candefend = true; }
+        internal void ScheduleResetDefendCooldown() => StartDefendCooldown();
         private void CounterAttack(GameObject attacker)
         {
             if (attacker == null || Time.time < counterCdEnd) return;
             IDamageable target = attacker.GetComponent<IDamageable>();
             if (target == null || target.IsDead) return;
-            counterCdEnd = Time.time + countercooldowntime;
+            StartCounterCooldown();
             bool attackerOnRight = attacker.transform.position.x >= transform.position.x;
             Isleft = !attackerOnRight;
             spriteRenderer.flipX = attackerOnRight;
             counterSwing = true;
-            if (SoundManager.instance != null) SoundManager.instance.PlaySFX(hitSound, 1f, 0.96f, 1.05f);
+            AudioClip sfx = parryCounterSound != null ? parryCounterSound : hitSound;
+            if (SoundManager.instance != null && sfx != null) SoundManager.instance.PlaySFX(sfx, 1f, 0.96f, 1.05f);
             ChangeState(PlayerState.Attack);
             target.TakeDamage(attackDamage * counterDamageMultiplier, gameObject);
             EventCenter.Publish(new HitFeedbackEvent(0.09f, 0.4f, 0.15f));

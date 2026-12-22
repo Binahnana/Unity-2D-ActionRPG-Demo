@@ -9,18 +9,21 @@ namespace Demo
         {
             Player.playerState = PlayerState.Dead;
             Player.StopRunLoopSFX();
+            Player.ClearAttackBuffer();
             Player.XInput = 0;
             Player.rb.linearVelocity = Vector2.zero;
             Player.rb.gravityScale = 0;
             Player.Isdead = true;
             Player.HPnow = 0f;
-            Player.Animator.ResetTrigger("IsTakeDmg");
-            Player.Animator.ResetTrigger("Isattack");
-            Player.Animator.ResetTrigger("Isdash");
-            Player.Animator.SetBool("Isdefend", false);
-            Player.Animator.SetBool("Isrun", false);
-            Player.Animator.SetBool("IsAirborne", false);
-            Player.Animator.SetBool("Isdead", true);
+            Player.Animator.ResetTrigger(PlayerController.HashIsTakeDmg);
+            Player.Animator.ResetTrigger(PlayerController.HashIsAttack);
+            Player.Animator.ResetTrigger(PlayerController.HashIsDash);
+            Player.Animator.SetBool(PlayerController.HashIsAttacking, false);
+            Player.Animator.SetFloat(PlayerController.HashAttackSpeed, 1f);
+            Player.Animator.SetBool(PlayerController.HashIsDefend, false);
+            Player.Animator.SetBool(PlayerController.HashIsRun, false);
+            Player.Animator.SetBool(PlayerController.HashIsAirborne, false);
+            Player.Animator.SetBool(PlayerController.HashIsDead, true);
             if (SoundManager.instance != null) SoundManager.instance.PlaySFX(Player.deathSound, 1f, 0.97f, 1.03f);
             EventCenter.Publish(new PlayerDeadEvent());
         }

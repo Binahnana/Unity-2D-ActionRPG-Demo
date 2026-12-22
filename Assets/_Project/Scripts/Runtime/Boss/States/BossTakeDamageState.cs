@@ -1,20 +1,27 @@
 using Demo.Core;
+using UnityEngine;
 namespace Demo
 {
     public class BossTakeDamageState : BossStateBase
     {
+        private float _elapsed;
         public BossTakeDamageState(BossController boss, StateMachine machine) : base(boss, machine) { }
         public override void OnEnter()
         {
             Boss.currentState = BossState.TakeDamage;
             Boss.CanMove = false;
+            _elapsed = 0f;
             if (Boss.animator != null)
             {
-                Boss.animator.SetBool("Isrun", false);
-                Boss.animator.SetTrigger("IsTakeDmg");
+                Boss.ResetActionTriggers();
+                Boss.animator.SetBool(BossController.HashIsRun, false);
+                Boss.animator.Play(BossController.HashTakeDmgState, 0, 0f);
             }
-            Boss.Invoke(nameof(Boss.ChangeTakeDamageToPursuit), Boss.hurtTime);
         }
-        public override void OnExit() => Boss.CancelInvoke(nameof(Boss.ChangeTakeDamageToPursuit));
+        public override void OnUpdate()
+        {
+            _elapsed += Time.deltaTime;
+            if (_elapsed >= Boss.hurtTime) Boss.ChangeState(BossState.Pursuit);
+        }
     }
 }

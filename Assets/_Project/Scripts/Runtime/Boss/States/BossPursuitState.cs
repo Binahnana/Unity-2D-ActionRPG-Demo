@@ -9,7 +9,14 @@ namespace Demo
         {
             Boss.currentState = BossState.Pursuit;
             Boss.CanMove = true;
-            if (Boss.animator != null) Boss.animator.SetBool("Isrun", true);
+            if (Boss.animator != null)
+            {
+                Boss.ResetActionTriggers();
+                Boss.animator.SetFloat(BossController.HashAnimSpeed, Boss.EffectiveAttackSpeed);
+                Boss.animator.SetBool(BossController.HashIsRun, true);
+                if (Boss.animator.GetCurrentAnimatorStateInfo(0).shortNameHash != BossController.HashMoveState)
+                    Boss.animator.Play(BossController.HashMoveState, 0, 0f);
+            }
         }
         public override void OnUpdate()
         {

@@ -10,8 +10,9 @@ namespace Demo
             Boss.currentState = BossState.Die;
             if (Boss.animator != null)
             {
-                Boss.animator.SetTrigger("IsDie");
-                Boss.animator.SetBool("Isrun", false);
+                Boss.ResetActionTriggers();
+                Boss.animator.SetBool(BossController.HashIsRun, false);
+                Boss.animator.Play(BossController.HashDeadState, 0, 0f);
             }
             Boss.CanMove = false;
             Boss.CancelInvoke();

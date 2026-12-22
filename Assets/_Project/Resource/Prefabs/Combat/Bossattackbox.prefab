@@ -151,5 +151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56be4b9b268cb4741839178395f34b5d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackbox
-  destroyTime: 0.6
+  destroyTime: 0.25
   damage: 30
+  Isdestroy: 1
+  attacker: {fileID: 0}

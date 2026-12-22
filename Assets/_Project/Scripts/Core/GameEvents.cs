@@ -44,4 +44,52 @@ namespace Demo.Core
         public HitFeedbackEvent(float hitstopDuration, float shakeIntensity, float shakeDuration = 0.12f) =>
             (HitstopDuration, ShakeIntensity, ShakeDuration) = (hitstopDuration, shakeIntensity, shakeDuration);
     }
+
+    public enum CombatAbilityType : byte { Dash = 0, Defend = 1, Parry = 2 }
+
+    public readonly struct AbilityCooldownEvent
+    {
+        public readonly CombatAbilityType Ability;
+        public readonly float Duration, Remaining;
+        public AbilityCooldownEvent(CombatAbilityType ability, float duration, float remaining) =>
+            (Ability, Duration, Remaining) = (ability, duration, remaining);
+    }
+
+    public readonly struct ComboStateChangedEvent
+    {
+        public readonly int ComboStep;
+        public readonly bool IsHeavy, IsAirAttack;
+        public ComboStateChangedEvent(int comboStep, bool isHeavy, bool isAirAttack) =>
+            (ComboStep, IsHeavy, IsAirAttack) = (comboStep, isHeavy, isAirAttack);
+    }
+
+    public readonly struct BossPhaseChangedEvent
+    {
+        public readonly int Phase;
+        public readonly string PhaseTitle;
+        public BossPhaseChangedEvent(int phase, string phaseTitle) =>
+            (Phase, PhaseTitle) = (phase, phaseTitle);
+    }
+
+    public readonly struct SceneLoadStartedEvent
+    {
+        public readonly int TargetBuildIndex;
+        public readonly string TargetSceneName;
+        public SceneLoadStartedEvent(int targetBuildIndex, string targetSceneName) =>
+            (TargetBuildIndex, TargetSceneName) = (targetBuildIndex, targetSceneName);
+    }
+
+    public readonly struct SceneLoadProgressEvent
+    {
+        public readonly float Progress;
+        public SceneLoadProgressEvent(float progress) => Progress = progress;
+    }
+
+    public readonly struct SceneLoadCompletedEvent
+    {
+        public readonly int BuildIndex;
+        public readonly string SceneName;
+        public SceneLoadCompletedEvent(int buildIndex, string sceneName) =>
+            (BuildIndex, SceneName) = (buildIndex, sceneName);
+    }
 }

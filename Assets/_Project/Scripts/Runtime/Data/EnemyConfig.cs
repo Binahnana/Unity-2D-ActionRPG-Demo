@@ -22,6 +22,11 @@ namespace Demo
         public float skillTime;
         public float skillInterval;
         public float skillRange;
+        public float phase2HpRatio;
+        public float phase2SpeedMultiplier;
+        public float phase2AttackSpeedMultiplier;
+        public float phase2SkillInterval;
+        public float phase2SkillDamageMultiplier;
     }
     // JsonUtility 不能直接解析裸数组，需要包一层外壳
     [Serializable]
