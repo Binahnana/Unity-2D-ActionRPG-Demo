@@ -15,10 +15,17 @@ namespace Demo
         public Transform BackpackParent;
         public UIItemsShowMessage itemMessage;
         public UIUseItem useitemMenu;
+        [Header("空槽位网格设置")]
+        [SerializeField] private int minSlotCount = 20;
+        [SerializeField] private int columnCount = 4;
+        [SerializeField] private Sprite emptySlotSprite;
+        [SerializeField] private Color emptySlotColor = new Color(0.60f, 0.54f, 0.49f, 0.78f);
+        [SerializeField] private float emptySlotPpu = 2.6f;
         private bool _readyForRedDot, _cleanedInitialChildren;
         private UIPanel _backpackPanel;
         private readonly Dictionary<string, UIBagItem> _slotCache = new Dictionary<string, UIBagItem>();
         private readonly HashSet<string> _activeSlotIds = new HashSet<string>();
+        private readonly List<GameObject> _emptySlotPool = new List<GameObject>();
         private void Start()
         {
             _readyForRedDot = true;
@@ -78,6 +85,42 @@ namespace Demo
                 }
             foreach (KeyValuePair<string, UIBagItem> kv in _slotCache)
                 if (kv.Value != null && !_activeSlotIds.Contains(kv.Key)) kv.Value.gameObject.SetActive(false);
+            RefreshEmptySlots(_activeSlotIds.Count);
+        }
+        // 池化复用空槽框，保证物品栏始终维持固定列数与最少格数
+        private void RefreshEmptySlots(int activeCount)
+        {
+            int cols = Mathf.Max(1, columnCount);
+            int totalSlots = Mathf.Max(minSlotCount, ((activeCount + cols - 1) / cols) * cols);
+            int neededEmpty = Mathf.Max(0, totalSlots - activeCount);
+            while (_emptySlotPool.Count < neededEmpty)
+            {
+                GameObject slot = new GameObject("EmptySlot_" + _emptySlotPool.Count, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                slot.transform.SetParent(BackpackParent, false);
+                UnityEngine.UI.Image img = slot.GetComponent<UnityEngine.UI.Image>();
+                img.sprite = emptySlotSprite;
+                img.type = UnityEngine.UI.Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = emptySlotPpu;
+                img.color = emptySlotColor;
+                img.raycastTarget = false;
+                _emptySlotPool.Add(slot);
+            }
+            for (int i = 0; i < _emptySlotPool.Count; i++)
+            {
+                GameObject slot = _emptySlotPool[i];
+                if (slot == null) continue;
+                bool show = i < neededEmpty;
+                if (slot.activeSelf != show) slot.SetActive(show);
+                if (!show) continue;
+                UnityEngine.UI.Image img = slot.GetComponent<UnityEngine.UI.Image>();
+                if (img != null)
+                {
+                    img.sprite = emptySlotSprite;
+                    img.pixelsPerUnitMultiplier = emptySlotPpu;
+                    img.color = emptySlotColor;
+                }
+                slot.transform.SetAsLastSibling();
+            }
         }
         private void AddOne(GameObject prefab, string id, int num)
         {

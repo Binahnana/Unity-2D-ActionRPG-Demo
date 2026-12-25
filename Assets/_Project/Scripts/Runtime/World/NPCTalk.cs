@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 namespace Demo
@@ -6,6 +7,7 @@ namespace Demo
     {
         public TextMeshProUGUI Content;
         public string[] ContentText;
+        public event Action OnTalkFinished;
         private int currentIndex;
         public void StartFromFirst()
         {
@@ -15,12 +17,17 @@ namespace Demo
         public void StartTalk()
         {
             if (Content == null) return;
-            gameObject.SetActive(true);
-            if (ContentText == null || ContentText.Length == 0) return;
+            if (ContentText == null || ContentText.Length == 0) { gameObject.SetActive(true); return; }
             if (currentIndex < ContentText.Length)
             {
+                gameObject.SetActive(true);
                 Content.text = ContentText[currentIndex];
                 currentIndex++;
+            }
+            else
+            {
+                gameObject.SetActive(false);
+                OnTalkFinished?.Invoke();
             }
         }
         public void Onclick() => StartTalk();

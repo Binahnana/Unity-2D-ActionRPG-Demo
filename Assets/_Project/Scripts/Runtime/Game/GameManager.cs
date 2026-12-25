@@ -128,8 +128,8 @@ namespace Demo
                 equippedWeaponId = equippedId ?? string.Empty,
                 posX = player.transform.position.x,
                 posY = player.transform.position.y,
-                bgmVolume = SoundManager.instance != null && SoundManager.instance.BGM != null ? SoundManager.instance.BGM.volume : 1f,
-                sfxVolume = SoundManager.instance != null && SoundManager.instance.SFX != null ? SoundManager.instance.SFX.volume : 1f
+                bgmVolume = SoundManager.instance != null ? SoundManager.instance.BGMVolume : 0.2f,
+                sfxVolume = SoundManager.instance != null ? SoundManager.instance.SFXVolume : 1f
             };
             Inventory?.ExportItems(data.items);
             data.completedMissions.AddRange(_completedMissions);

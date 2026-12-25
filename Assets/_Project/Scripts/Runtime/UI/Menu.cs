@@ -6,7 +6,21 @@ namespace Demo
     {
         public GameObject panel;
         [SerializeField] private Button loadButton;
+        [SerializeField] private GameObject settingPanel;
         private void Start() => RefreshLoadButtonState();
+        private void Update()
+        {
+            if (settingPanel != null && settingPanel.activeSelf && Input.GetKeyDown(KeyCode.Escape))
+                CloseSettings();
+        }
+        public void OpenSettings()
+        {
+            if (settingPanel != null) settingPanel.SetActive(true);
+        }
+        public void CloseSettings()
+        {
+            if (settingPanel != null) settingPanel.SetActive(false);
+        }
         public void RefreshLoadButtonState()
         {
             if (loadButton != null && GameManager.Instance != null)

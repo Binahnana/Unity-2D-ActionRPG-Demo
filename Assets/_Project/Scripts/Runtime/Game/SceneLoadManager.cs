@@ -18,11 +18,19 @@ namespace Demo
         public float Progress { get; private set; }
         public event Action<float> OnProgressChanged;
         [SerializeField] private float fadeDuration = 0.18f;
-        [SerializeField] private float minLoadingDuration = 0.25f;
+        [SerializeField] private float minLoadingDuration = 0.8f;
+        [SerializeField] private float runnerFrameRate = 10f;
+        [SerializeField] private float dotInterval = 0.35f;
+        [SerializeField] private TMP_FontAsset loadingFont;
+        [SerializeField] private Sprite[] runnerFrames;
         [SerializeField] private CanvasGroup overlayGroup;
-        [SerializeField] private RectTransform progressFillRect;
-        [SerializeField] private TMP_Text progressText;
-        private int _lastDisplayedPercent = -1;
+        [SerializeField] private Image runnerImage;
+        [SerializeField] private TMP_Text loadingText;
+        private static readonly string[] LoadingLabels = { "加载中.", "加载中..", "加载中..." };
+        private float _frameTimer;
+        private int _frameIndex;
+        private float _dotTimer;
+        private int _dotIndex;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState() { _instance = null; _isQuitting = false; }
         private static SceneLoadManager EnsureInstance()
@@ -41,6 +49,34 @@ namespace Demo
         }
         private void OnDestroy() { if (_instance == this) _instance = null; }
         private void OnApplicationQuit() => _isQuitting = true;
+        private void Update()
+        {
+            if (overlayGroup == null || !overlayGroup.gameObject.activeSelf) return;
+            float dt = Time.unscaledDeltaTime;
+            if (runnerImage != null && runnerFrames != null && runnerFrames.Length > 0 && runnerFrameRate > 0f)
+            {
+                float frameStep = 1f / runnerFrameRate;
+                _frameTimer += dt;
+                if (_frameTimer >= frameStep)
+                {
+                    int steps = Mathf.FloorToInt(_frameTimer / frameStep);
+                    _frameTimer -= steps * frameStep;
+                    _frameIndex = (_frameIndex + steps) % runnerFrames.Length;
+                    runnerImage.sprite = runnerFrames[_frameIndex];
+                }
+            }
+            if (loadingText != null && dotInterval > 0f)
+            {
+                _dotTimer += dt;
+                if (_dotTimer >= dotInterval)
+                {
+                    int steps = Mathf.FloorToInt(_dotTimer / dotInterval);
+                    _dotTimer -= steps * dotInterval;
+                    _dotIndex = (_dotIndex + steps) % LoadingLabels.Length;
+                    loadingText.SetText(LoadingLabels[_dotIndex]);
+                }
+            }
+        }
         public bool LoadScene(int buildIndex, Action onCompleted = null)
         {
             if (IsLoading) { Debug.LogWarning("[SceneLoadManager] 已有场景正在加载，忽略重复请求。"); return false; }
@@ -76,9 +112,9 @@ namespace Demo
             Scene loadedScene = default;
             try
             {
-                _lastDisplayedPercent = -1;
                 Time.timeScale = 1f;
                 EnsureOverlay();
+                ResetLoadingAnimation();
                 overlayGroup.gameObject.SetActive(true);
                 overlayGroup.blocksRaycasts = true;
                 SetProgress(0f);
@@ -144,23 +180,30 @@ namespace Demo
             }
             overlayGroup.alpha = to;
         }
+        private void ResetLoadingAnimation()
+        {
+            _frameTimer = 0f;
+            _frameIndex = 0;
+            _dotTimer = 0f;
+            _dotIndex = 0;
+            if (runnerImage != null && runnerFrames != null && runnerFrames.Length > 0) runnerImage.sprite = runnerFrames[0];
+            if (loadingText != null) loadingText.SetText(LoadingLabels[0]);
+        }
         private void SetProgress(float value)
         {
             Progress = Mathf.Clamp01(value);
-            // 通过 anchorMax 缩放纯色条，避免 Image.Type.Filled 无 Sprite 时不显示
-            if (progressFillRect != null) progressFillRect.anchorMax = new Vector2(Progress, 1f);
-            int pct = Mathf.RoundToInt(Progress * 100f);
-            if (pct != _lastDisplayedPercent)
-            {
-                _lastDisplayedPercent = pct;
-                if (progressText != null) progressText.SetText("加载中... {0}%", pct);
-            }
             OnProgressChanged?.Invoke(Progress);
             EventCenter.Publish(new SceneLoadProgressEvent(Progress));
         }
         private void EnsureOverlay()
         {
-            if (overlayGroup != null) return;
+            TMP_FontAsset resolvedFont = loadingFont != null ? loadingFont : Resources.Load<TMP_FontAsset>("Fonts & Materials/SimHei SDF");
+            if (overlayGroup != null)
+            {
+                if (loadingText != null && loadingText.font == null && resolvedFont != null) loadingText.font = resolvedFont;
+                if (runnerImage != null && runnerImage.sprite == null && runnerFrames != null && runnerFrames.Length > 0) runnerImage.sprite = runnerFrames[0];
+                return;
+            }
             GameObject canvasGo = new GameObject("LoadingCanvas");
             canvasGo.transform.SetParent(transform, false);
             Canvas canvas = canvasGo.AddComponent<Canvas>();
@@ -184,46 +227,61 @@ namespace Demo
             backdropRect.offsetMin = Vector2.zero;
             backdropRect.offsetMax = Vector2.zero;
             Image backdropImg = backdropGo.AddComponent<Image>();
-            backdropImg.color = Color.black;
+            backdropImg.color = new Color(0.039f, 0.043f, 0.059f, 1f);
             backdropImg.raycastTarget = true;
 
-            GameObject barBgGo = new GameObject("ProgressBarBg");
-            barBgGo.transform.SetParent(canvasGo.transform, false);
-            RectTransform barBgRect = barBgGo.AddComponent<RectTransform>();
-            barBgRect.anchorMin = new Vector2(0.5f, 0f);
-            barBgRect.anchorMax = new Vector2(0.5f, 0f);
-            barBgRect.pivot = new Vector2(0.5f, 0.5f);
-            barBgRect.anchoredPosition = new Vector2(0f, 120f);
-            barBgRect.sizeDelta = new Vector2(720f, 14f);
-            Image barBgImg = barBgGo.AddComponent<Image>();
-            barBgImg.color = new Color(0.18f, 0.18f, 0.22f, 0.9f);
-            barBgImg.raycastTarget = false;
+            GameObject clusterGo = new GameObject("BottomLeftCluster");
+            clusterGo.transform.SetParent(canvasGo.transform, false);
+            RectTransform clusterRect = clusterGo.AddComponent<RectTransform>();
+            clusterRect.anchorMin = Vector2.zero;
+            clusterRect.anchorMax = Vector2.zero;
+            clusterRect.pivot = Vector2.zero;
+            clusterRect.anchoredPosition = new Vector2(36f, 40f);
+            clusterRect.sizeDelta = new Vector2(520f, 180f);
 
-            GameObject barFillGo = new GameObject("ProgressBarFill");
-            barFillGo.transform.SetParent(barBgGo.transform, false);
-            progressFillRect = barFillGo.AddComponent<RectTransform>();
-            progressFillRect.anchorMin = Vector2.zero;
-            progressFillRect.anchorMax = new Vector2(0f, 1f);
-            progressFillRect.offsetMin = Vector2.zero;
-            progressFillRect.offsetMax = Vector2.zero;
-            Image barFillImg = barFillGo.AddComponent<Image>();
-            barFillImg.color = new Color(0.92f, 0.78f, 0.42f, 1f);
-            barFillImg.raycastTarget = false;
+            GameObject runnerGo = new GameObject("RunnerImage");
+            runnerGo.transform.SetParent(clusterGo.transform, false);
+            RectTransform runnerRect = runnerGo.AddComponent<RectTransform>();
+            runnerRect.anchorMin = Vector2.zero;
+            runnerRect.anchorMax = Vector2.zero;
+            runnerRect.pivot = new Vector2(0.5f, 0.5f);
+            runnerRect.anchoredPosition = new Vector2(126f, 90f);
+            runnerRect.sizeDelta = new Vector2(252f, 180f);
+            // 原图朝左，水平翻转使主角朝右奔跑
+            runnerRect.localScale = new Vector3(-1f, 1f, 1f);
+            runnerImage = runnerGo.AddComponent<Image>();
+            runnerImage.preserveAspect = true;
+            runnerImage.raycastTarget = false;
+            if (runnerFrames != null && runnerFrames.Length > 0) runnerImage.sprite = runnerFrames[0];
 
-            GameObject textGo = new GameObject("ProgressText");
-            textGo.transform.SetParent(canvasGo.transform, false);
+            GameObject textGo = new GameObject("LoadingText");
+            textGo.transform.SetParent(clusterGo.transform, false);
             RectTransform textRect = textGo.AddComponent<RectTransform>();
-            textRect.anchorMin = new Vector2(0.5f, 0f);
-            textRect.anchorMax = new Vector2(0.5f, 0f);
-            textRect.pivot = new Vector2(0.5f, 0.5f);
-            textRect.anchoredPosition = new Vector2(0f, 152f);
-            textRect.sizeDelta = new Vector2(600f, 48f);
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.zero;
+            textRect.pivot = Vector2.zero;
+            textRect.anchoredPosition = new Vector2(182f, 40f);
+            textRect.sizeDelta = new Vector2(300f, 56f);
             TextMeshProUGUI tmp = textGo.AddComponent<TextMeshProUGUI>();
-            tmp.fontSize = 32f;
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = Color.white;
+            if (resolvedFont != null) tmp.font = resolvedFont;
+            tmp.fontSize = 36f;
+            tmp.color = new Color(0.937f, 0.894f, 0.808f, 1f);
+            tmp.alignment = TextAlignmentOptions.MidlineLeft;
             tmp.raycastTarget = false;
-            progressText = tmp;
+            tmp.text = "加载中...";
+            loadingText = tmp;
+
+            GameObject groundGo = new GameObject("GroundAccent");
+            groundGo.transform.SetParent(clusterGo.transform, false);
+            RectTransform groundRect = groundGo.AddComponent<RectTransform>();
+            groundRect.anchorMin = Vector2.zero;
+            groundRect.anchorMax = Vector2.zero;
+            groundRect.pivot = Vector2.zero;
+            groundRect.anchoredPosition = new Vector2(62f, 6f);
+            groundRect.sizeDelta = new Vector2(280f, 2f);
+            Image groundImg = groundGo.AddComponent<Image>();
+            groundImg.color = new Color(0.78f, 0.714f, 0.608f, 0.35f);
+            groundImg.raycastTarget = false;
 
             overlayGroup.gameObject.SetActive(false);
         }

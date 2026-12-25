@@ -92,4 +92,12 @@ namespace Demo.Core
         public SceneLoadCompletedEvent(int buildIndex, string sceneName) =>
             (BuildIndex, SceneName) = (buildIndex, sceneName);
     }
+
+    public readonly struct DisplaySettingsChangedEvent
+    {
+        public readonly int Width, Height;
+        public readonly UnityEngine.FullScreenMode Mode;
+        public DisplaySettingsChangedEvent(int width, int height, UnityEngine.FullScreenMode mode) =>
+            (Width, Height, Mode) = (width, height, mode);
+    }
 }

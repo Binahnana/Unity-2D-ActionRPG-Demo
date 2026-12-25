@@ -8,6 +8,20 @@ namespace Demo
         public GameObject Talk;
         public string missionName = "主线任务一";
         private bool playerInRange;
+        private NPCTalk npcTalk;
+        private void OnEnable()
+        {
+            if (Talk != null && npcTalk == null) npcTalk = Talk.GetComponent<NPCTalk>();
+            if (npcTalk != null) npcTalk.OnTalkFinished += HandleTalkFinished;
+        }
+        private void OnDisable()
+        {
+            if (npcTalk != null) npcTalk.OnTalkFinished -= HandleTalkFinished;
+        }
+        private void HandleTalkFinished()
+        {
+            if (playerInRange && text != null) text.SetActive(true);
+        }
         private void Update()
         {
             if (playerInRange && Input.GetKeyDown(KeyCode.E)) TalkToNPC();
@@ -19,8 +33,8 @@ namespace Demo
             if (Talk != null)
             {
                 Talk.SetActive(true);
-                NPCTalk talk = Talk.GetComponent<NPCTalk>();
-                if (talk != null) talk.StartFromFirst();
+                if (npcTalk == null) npcTalk = Talk.GetComponent<NPCTalk>();
+                if (npcTalk != null) npcTalk.StartFromFirst();
             }
             CompleteMission();
         }
