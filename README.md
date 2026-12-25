@@ -5,7 +5,26 @@
 
 ---
 
-## 一、快速运行与操作指南
+## 一、游戏画面展示
+
+| 主菜单界面 | 多怪实战与战斗 HUD |
+| :---: | :---: |
+| ![主菜单界面](docs/images/menu.png) | ![多怪实战与战斗 HUD](docs/images/battle.png) |
+| 暗黑像素风主界面，集成开始游戏、读取存档、音画设置与退出入口 | 横版多怪实战（哥布林 / 蘑菇怪 / 飞行眼魔 / 持盾骷髅），展示连招提示与技能冷却 HUD |
+
+| 关卡探索与 NPC 对话 | 主线任务系统 |
+| :---: | :---: |
+| ![关卡探索与 NPC 对话](docs/images/dialogue.png) | ![主线任务系统](docs/images/mission.png) |
+| 与洞穴 NPC 交互推进主线剧情，右上角任务图标实时联动树形红点提示 | 统一暖羊皮纸金九宫格面板，支持主线任务列表状态追踪与详情查看 |
+
+| 背包与角色属性 | 音画设置与存档管理 |
+| :---: | :---: |
+| ![背包与角色属性](docs/images/backpack.png) | ![音画设置与存档管理](docs/images/settings.png) |
+| 展示角色立绘、ATK / HP 属性、装备槽位与 4×5 池化复用物品栏 | 支持 BGM / 音效调节、无边框/全屏/窗口与多档分辨率切换，以及原子存取档 |
+
+---
+
+## 二、快速运行与操作指南
 
 ### 运行方式
 - **编辑器运行**：使用 Unity `6000.3.21f1` 打开工程，运行主菜单场景 `Assets/_Project/Scenes/0.unity`（已与 `SampleScene.unity` 注册至 Build Settings）。
@@ -25,7 +44,7 @@
 
 ---
 
-## 二、核心架构与技术亮点
+## 三、核心架构与技术亮点
 
 - **程序集分层**：通过 `.asmdef` 拆分为 `Demo.Core`（零业务依赖基础设施层）与 `Demo.Runtime`（玩法与表现层），强制单向依赖，避免底层反向耦合业务。
 - **零装箱事件中心（`EventCenter`）**：泛型结构体事件总线解耦战斗、UI、红点与打击感，消除值类型装箱 GC 与场景硬引用。
@@ -36,7 +55,7 @@
 
 ---
 
-## 三、实测性能对比（Play 模式）
+## 四、实测性能对比（Play 模式）
 
 在 Unity `6000.3.21f1` 下，通过 `ProfilerRecorder` 与 `Stopwatch` 对改造前后进行的同场景压测结果：
 
@@ -48,25 +67,28 @@
 
 ---
 
-## 四、工程目录结构
+## 五、工程目录结构
 
 ```text
-Assets/
-├── _Project/            # 自研代码与业务资产
-│   ├── Scenes/          # 0.unity（主菜单）/ SampleScene.unity（170m 主关卡）
-│   ├── Configs/         # Addressables 配置表（Items.json / Enemies.json）
-│   ├── Prefabs/         # 模块化预制体（Combat / Enemies / EnemyDrop / NPC / UI 等）
-│   ├── Scripts/Core/    # Demo.Core（EventCenter / StateMachine / Pool / RedDot / Save）
-│   ├── Scripts/Runtime/ # Demo.Runtime（Audio / Boss / Data / Enemy / Game / Player / UI / World）
-│   └── ...              # Animations / Animators / Art / Audio / Tiles
-├── Settings/            # URP / Volume / InputSystem / AddressableAssetsData 等全局配置
-├── TextMesh Pro/        # TMP 核心运行时资源（固定路径，不可移动）
-└── ThirdParty/          # 第三方美术素材包统一收拢目录
+Unity-2D-ActionRPG-Demo/
+├── Assets/
+│   ├── _Project/            # 自研代码与业务资产
+│   │   ├── Scenes/          # 0.unity（主菜单）/ SampleScene.unity（170m 主关卡）
+│   │   ├── Configs/         # Addressables 配置表（Items.json / Enemies.json）
+│   │   ├── Prefabs/         # 模块化预制体（Combat / Enemies / EnemyDrop / NPC / UI 等）
+│   │   ├── Scripts/Core/    # Demo.Core（EventCenter / StateMachine / Pool / RedDot / Save）
+│   │   ├── Scripts/Runtime/ # Demo.Runtime（Audio / Boss / Data / Enemy / Game / Player / UI / World）
+│   │   └── ...              # Animations / Animators / Art / Audio / Tiles
+│   ├── Settings/            # URP / Volume / InputSystem / AddressableAssetsData 等全局配置
+│   ├── TextMesh Pro/        # TMP 核心运行时资源（固定路径，不可移动）
+│   └── ThirdParty/          # 第三方美术素材包统一收拢目录
+├── docs/images/             # README 游戏画面展示截图
+└── README.md
 ```
 
 ---
 
-## 五、素材与版权说明
+## 六、素材与版权说明
 
 - `Assets/ThirdParty/` 下的角色、瓦片与图标资源取自公开学习素材包（Bandits、Cainos、TWD 等），仅作非商业个人技术作品集演示。
 - 游戏架构设计、C# 核心框架与业务代码、关卡搭建、AI 调优及性能优化均由本人独立完成与实测验证。
